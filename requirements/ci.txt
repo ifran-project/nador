@@ -535,9 +535,9 @@ idna==3.20 \
     --hash=sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44 \
     --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
     # via requests
-ifran==0.0.6 \
-    --hash=sha256:9ec95d3ea15437f8a200d3c84912cde9852a5e2433c8677422baaad9d3e87af5 \
-    --hash=sha256:db5c3d16776c31bfe452e64152e63e5bd8b3472faa4908c2ff083f33f3b30593
+ifran==0.0.7 \
+    --hash=sha256:a160a378b2bccdc9f1e8b1628871b3670734b443247c2b0da816281c09d0d98c \
+    --hash=sha256:a2260c81a229e13522106459047a7eb788a0f7142130fd55fe5c94a35f81ff7f
     # via nador (pyproject.toml)
 imagesize==2.0.1 \
     --hash=sha256:b2ba6a4dea487a7ebcd53248d3476aca449d30db12a2dde5e0c5ca9624fd77e5 \
