@@ -2149,7 +2149,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - nador src/nador/artifacts/prometheus_export.py
@@ -2168,7 +2168,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2186,7 +2186,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2204,7 +2204,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_dlsch.c'
     - exporter help text
     - catalog 2026-11-08
@@ -2222,7 +2222,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_dlsch.c'
     - exporter help text
     - catalog 2026-11-08
@@ -2242,7 +2242,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_dlsch.c'
     - exporter help text
     - catalog 2026-11-08
@@ -2261,7 +2261,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     verified: true
@@ -2278,7 +2278,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2296,7 +2296,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2314,7 +2314,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2327,15 +2327,13 @@ metrics:
     meaning: I0 of each PRB minus the average I0 (prb label)
     better: lower
     caveats:
-    - 'OAI writes a blacklisted PRB as X, which the parser skips: after the first blacklisted PRB, the prb label is off
-      by the PRBs skipped'
     - 'not per cell when the pod serves several cells (oai_gnb_cells > 1): every L1 instance rewrites nrL1_stats.log'
     labels: [prb, prb_index]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2348,13 +2346,12 @@ metrics:
     meaning: Interference plus noise measured on PRACH
     better: lower
     caveats:
-    - 'OAI writes a negative value as -1.-5, which the parser does not match: a negative PRACH I0 is not exported'
     - 'not per cell when the pod serves several cells (oai_gnb_cells > 1): every L1 instance rewrites nrL1_stats.log'
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2371,7 +2368,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2390,7 +2387,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_ulsch.c (dump_pusch_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2410,7 +2407,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_ulsch.c (dump_pusch_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2422,14 +2419,13 @@ metrics:
     unit: dB
     meaning: Received PUSCH signal power on antenna 0, relative to full scale (not dBm)
     caveats:
-    - OAI writes a negative value as -3,-5, which the parser does not match
     - 'not per cell when the pod serves several cells (oai_gnb_cells > 1): every L1 instance rewrites nrL1_stats.log'
     ue_labels: [rnti]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_ulsch.c (dump_pusch_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2448,7 +2444,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_ulsch.c (dump_pusch_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2466,7 +2462,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_TRANSPORT/nr_ulsch.c (dump_pusch_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2483,29 +2479,44 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
+    verified: true
+  oai_gnb_mac_avg_sinr_db:
+    kind: exporter
+    layer: ran
+    type: gauge
+    unit: dB
+    meaning: Average SINR of the UE's measurement reports since the previous stats dump
+    better: higher
+    ue_labels: [rnti, pci, cell_id]
+    source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
+    produced_by: ran.ran_kpis
+    implementations: [oai]
+    evidence:
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
+    - exporter help text
     verified: true
   oai_gnb_mac_cce_fail:
     kind: exporter
     layer: ran
     type: gauge
     unit: allocations
-    meaning: 'PDCCH (CCE) allocations that failed for the UE; a running total since the UE connected, exported as a gauge:
-      read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: the uplink CCE failures, as oai_gnb_mac_ul_cce_fail; a running total since the UE connected, exported
+      as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
     better: lower
     caveats:
-    - 'The parser sets it from the downlink line, then overwrites it with the uplink line: it holds the uplink CCE failures
-      only (gnb-log-parser.py)'
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_ul_cce_fail, and oai_gnb_mac_dl_cce_fail for the downlink'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_cce_fail[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2522,7 +2533,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     verified: true
@@ -2537,7 +2548,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2554,10 +2565,29 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
+    verified: true
+  oai_gnb_mac_dl_cce_fail:
+    kind: exporter
+    layer: ran
+    type: gauge
+    unit: allocations
+    meaning: 'PDCCH (CCE) allocations that failed for the UE''s downlink grants; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    better: lower
+    ue_labels: [rnti, pci, cell_id]
+    use: increase(oai_gnb_mac_dl_cce_fail[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
+    source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
+    produced_by: ran.ran_kpis
+    implementations: [oai]
+    evidence:
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
+    - exporter help text
     verified: true
   oai_gnb_mac_dl_goodput_mbps:
     kind: exporter
@@ -2570,7 +2600,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2587,7 +2617,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2606,26 +2636,48 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
     - catalog 2026-11-08
+    verified: true
+  oai_gnb_mac_dlsch_rounds:
+    kind: exporter
+    layer: ran
+    type: gauge
+    unit: transmissions
+    meaning: 'Downlink HARQ transmissions in each round (round label: 0 is the first transmission, 1 the first retransmission...);
+      a running total since the UE connected, exported as a gauge: read it with increase() or delta(); it starts again from
+      0 when the UE reconnects'
+    ue_labels: [rnti, pci, cell_id]
+    labels: [round]
+    use: increase(oai_gnb_mac_dlsch_rounds[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
+    source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
+    produced_by: ran.ran_kpis
+    implementations: [oai]
+    evidence:
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
+    - exporter help text
     verified: true
   oai_gnb_mac_dlsch_rounds_a:
     kind: exporter
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Downlink HARQ transmissions in round 1 (first transmissions); a running total since the UE connected, exported
-      as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 0 of oai_gnb_mac_dlsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_dlsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_dlsch_rounds_a[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2636,16 +2688,18 @@ metrics:
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Downlink HARQ transmissions in round 2 (first retransmissions); a running total since the UE connected, exported
-      as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 1 of oai_gnb_mac_dlsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
     better: lower
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_dlsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_dlsch_rounds_b[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2656,16 +2710,18 @@ metrics:
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Downlink HARQ transmissions in round 3; a running total since the UE connected, exported as a gauge: read
-      it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 2 of oai_gnb_mac_dlsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
     better: lower
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_dlsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_dlsch_rounds_c[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2676,16 +2732,18 @@ metrics:
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Downlink HARQ transmissions in round 4; a running total since the UE connected, exported as a gauge: read
-      it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 3 of oai_gnb_mac_dlsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
     better: lower
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_dlsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_dlsch_rounds_d[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2702,7 +2760,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2721,7 +2779,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     verified: true
@@ -2739,7 +2797,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     verified: true
@@ -2754,7 +2812,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2770,7 +2828,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2787,7 +2845,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2803,7 +2861,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     verified: true
@@ -2821,7 +2879,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2838,7 +2896,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2855,7 +2913,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2871,7 +2929,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2887,7 +2945,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2903,7 +2961,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     verified: true
@@ -2919,10 +2977,29 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
+    verified: true
+  oai_gnb_mac_ul_cce_fail:
+    kind: exporter
+    layer: ran
+    type: gauge
+    unit: allocations
+    meaning: 'PDCCH (CCE) allocations that failed for the UE''s uplink grants; a running total since the UE connected, exported
+      as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    better: lower
+    ue_labels: [rnti, pci, cell_id]
+    use: increase(oai_gnb_mac_ul_cce_fail[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
+    source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
+    produced_by: ran.ran_kpis
+    implementations: [oai]
+    evidence:
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
+    - exporter help text
     verified: true
   oai_gnb_mac_ul_goodput_mbps:
     kind: exporter
@@ -2935,7 +3012,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -2952,7 +3029,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2968,7 +3045,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -2984,7 +3061,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -3001,7 +3078,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -3017,7 +3094,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -3036,7 +3113,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -3056,26 +3133,48 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
     - catalog 2026-11-08
+    verified: true
+  oai_gnb_mac_ulsch_rounds:
+    kind: exporter
+    layer: ran
+    type: gauge
+    unit: transmissions
+    meaning: 'Uplink HARQ transmissions in each round (round label: 0 is the first transmission, 1 the first retransmission...);
+      a running total since the UE connected, exported as a gauge: read it with increase() or delta(); it starts again from
+      0 when the UE reconnects'
+    ue_labels: [rnti, pci, cell_id]
+    labels: [round]
+    use: increase(oai_gnb_mac_ulsch_rounds[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
+    source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
+    produced_by: ran.ran_kpis
+    implementations: [oai]
+    evidence:
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
+    - exporter help text
     verified: true
   oai_gnb_mac_ulsch_rounds_a:
     kind: exporter
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Uplink HARQ transmissions in round 1 (first transmissions); a running total since the UE connected, exported
-      as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 0 of oai_gnb_mac_ulsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_ulsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_ulsch_rounds_a[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -3086,16 +3185,18 @@ metrics:
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Uplink HARQ transmissions in round 2 (first retransmissions); a running total since the UE connected, exported
-      as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 1 of oai_gnb_mac_ulsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
     better: lower
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_ulsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_ulsch_rounds_b[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -3106,16 +3207,18 @@ metrics:
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Uplink HARQ transmissions in round 3; a running total since the UE connected, exported as a gauge: read it
-      with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 2 of oai_gnb_mac_ulsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
     better: lower
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_ulsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_ulsch_rounds_c[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -3126,16 +3229,18 @@ metrics:
     layer: ran
     type: gauge
     unit: transmissions
-    meaning: 'Uplink HARQ transmissions in round 4; a running total since the UE connected, exported as a gauge: read it
-      with increase() or delta(); it starts again from 0 when the UE reconnects'
+    meaning: 'Deprecated: round 3 of oai_gnb_mac_ulsch_rounds, which replaces it; a running total since the UE connected,
+      exported as a gauge: read it with increase() or delta(); it starts again from 0 when the UE reconnects'
     better: lower
+    caveats:
+    - 'Deprecated by the parser (nador-images#15): read oai_gnb_mac_ulsch_rounds{round=...}'
     ue_labels: [rnti, pci, cell_id]
     use: increase(oai_gnb_mac_ulsch_rounds_d[30s]) for the count in 30 s; it starts again from 0 when the UE reconnects
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_{dlsch,ulsch,uci}.c'
     - exporter help text
@@ -3151,7 +3256,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -3167,7 +3272,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair1/PHY/NR_ESTIMATION/nr_measurements_gNB.c (dump_nr_I0_stats)'
     - exporter help text
     verified: true
@@ -3182,7 +3287,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
@@ -3197,7 +3302,7 @@ metrics:
     produced_by: ran.ran_kpis
     implementations: [oai]
     evidence:
-    - 'source: nador-images 90765f3 oai-gnb-metrics-parser/gnb-log-parser.py'
+    - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
     - exporter help text
     - catalog 2026-11-08
