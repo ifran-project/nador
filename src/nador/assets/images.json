@@ -17,7 +17,7 @@
     "split_signaling_probe": "ghcr.io/ifran-project/nador-probe-split-signaling@sha256:73fb389d527ea11f8c3fff4cdd1b8b188d3ebb57cbf7f22f62a7265719b645ff",
     "measurement_quality_probe": "ghcr.io/ifran-project/nador-probe-measurement-quality@sha256:6b236865c8bd1c4da5b58e9a08cd7b07845a7a8b11901562396caa45ff09ae5e",
     "rnti_mapper": "ghcr.io/ifran-project/nador-rnti-mapper:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:c7a8e59e8770ea2c039d73ac1e2d9c095fee268925d265bd73de5c11d5b3cf7f",
-    "oai_gnb_metrics_parser": "ghcr.io/ifran-project/oai-gnb-metrics-parser:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:c8cb2cc2195c0540755220e07cfae7bf3dc096a7c379905e3192f5c3ca632890"
+    "oai_gnb_metrics_parser": "ghcr.io/ifran-project/oai-gnb-metrics-parser:sha-94beb6b3702d8db4d6fa58e97bdee4e93184ed74@sha256:60dbce9ef6d296bf8d89fca167326ef1976ffdd33ddaf8d7dd583a1e61fbae61"
   },
   "builds": {
     "amf-sniffer": {
@@ -117,10 +117,10 @@
       "source_change": "Merge pull request #16 from ifran-project/commit-tags"
     },
     "oai-gnb-metrics-parser": {
-      "digest": "sha256:c8cb2cc2195c0540755220e07cfae7bf3dc096a7c379905e3192f5c3ca632890",
+      "digest": "sha256:60dbce9ef6d296bf8d89fca167326ef1976ffdd33ddaf8d7dd583a1e61fbae61",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "94beb6b3702d8db4d6fa58e97bdee4e93184ed74",
+      "source_change": "Merge pull request #15 from ifran-project/oai-parser-fixes"
     }
   }
 }

@@ -9,6 +9,12 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 ## [Unreleased]
 
 ### Fixed
+- The OAI metrics parser image reads OAI 2026.w42's stats files correctly (nador-images#15): the downlink and uplink
+  CCE failures apart (`oai_gnb_mac_dl_cce_fail`, `oai_gnb_mac_ul_cce_fail`), each PRB's I0 at its own index,
+  negative values (PRACH I0, ULSCH power, power headroom), any number of HARQ rounds (`oai_gnb_mac_dlsch_rounds` and
+  `oai_gnb_mac_ulsch_rounds` with a `round` label), and the UE's average SINR (`oai_gnb_mac_avg_sinr_db`). The former
+  `oai_gnb_mac_cce_fail` and `oai_gnb_mac_*sch_rounds_a` to `_d` are deprecated; the metric registry says so and
+  describes the new metrics.
 - The named queries `same_packet_upf_rtt_mean_ms`, `same_packet_gnb_rtt_mean_ms` and `same_packet_gap_mean_ms`
   returned nothing: they read the packet pairer's histograms (`*_observed_ns`) now, as their 5 s versions do, instead
   of its gauges.
