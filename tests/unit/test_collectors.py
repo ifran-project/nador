@@ -173,6 +173,41 @@ async def test_the_monitoring_manager_opens_prometheus_and_adds_host_probe_serie
     assert [query["query"] for _, query in http.requests] == ["rtt", '{__name__=~"nador_.*"}']
 
 
+async def test_record_registry_metrics_also_records_every_metric_of_the_registry(tmp_path, http, queries):
+    http.routes["/api/v1/query_range"] = lambda q: matrix(({}, [(float(q["start"]), "1")]))
+    await experiment(
+        tmp_path / "run", prometheus_url=http.url, queries_file=queries, record_registry_metrics=True, **NO_HOSTS
+    )
+    recorded = {query["query"] for _, query in http.requests}
+    ran = next(query for query in recorded if "ue_dl_brate" in query)
+    assert ran.startswith('{__name__=~"')
+    assert "oai_gnb_mac_dl_bler" in ran
+    user_plane = next(query for query in recorded if "gtp_teid_latency_observed_ns" in query)
+    assert "gtp_teid_latency_observed_ns_sum" in user_plane  # a histogram by its sum and count, not its buckets
+    assert "gtp_teid_latency_observed_ns_bucket" not in user_plane
+    summary = json.loads((tmp_path / "run" / "prometheus_export_summary.json").read_text())
+    assert {query["name"] for query in summary["queries"]} >= {"rtt", "registry_ran", "registry_core"}
+
+
+async def test_registry_metrics_the_host_probe_query_records_are_not_recorded_twice(
+    tmp_path, http, queries, monkeypatch
+):
+    http.routes["/api/v1/query_range"] = lambda q: matrix(({}, [(float(q["start"]), "1")]))
+    monkeypatch.setattr(collectors, "prometheus_connection", through(http.url))
+    monitoring = manager(profile(metrics={"scheduler_wait": options("scheduler_wait")}))
+    await experiment(
+        tmp_path / "run", monitoring=monitoring, queries_file=queries, record_registry_metrics=True, **NO_HOSTS
+    )
+    recorded = [query["query"] for _, query in http.requests]
+    host, registry = (
+        '{__name__=~"nador_.*"}',
+        [query for query in recorded if "ue_dl_brate" in query or "amf_session" in query],
+    )
+    assert host in recorded
+    assert registry
+    assert not [query for query in recorded if query not in ("rtt", host) and "nador_" in query]
+
+
 async def test_logs_are_exported_when_the_profile_keeps_them(tmp_path, http, monkeypatch):
     http.routes["/api/v1/query_range"] = lambda q: matrix(({}, [(float(q["start"]), "1")]))
     http.routes["/loki/api/v1/query_range"] = streams("line")

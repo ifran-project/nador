@@ -205,3 +205,13 @@ def test_a_query_matching_several_metrics_keeps_them_apart(tmp_path):
         "lower",
         "transmissions",
     )
+
+
+def test_a_histogram_recorded_by_its_sum_and_count_is_analysed_as_running_totals(tmp_path):
+    query = '{__name__=~"gtp_teid_latency_observed_ns_sum|gtp_teid_latency_observed_ns_count"}'
+    total = [(t, float(t * 100)) for t in range(15)] + [(t, 1400.0 + (t - 14) * 500) for t in range(15, 30)]
+    series = [("registry_user_plane", query, {"__name__": "gtp_teid_latency_observed_ns_count"}, total)]
+    run = load_run(recorded(tmp_path, SECTIONS, series))
+    (shift,) = shifts(run)
+    assert shift.about.compared == "increase per second"
+    assert (shift.before, shift.after) == (100.0, 500.0)

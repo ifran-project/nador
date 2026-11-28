@@ -29,6 +29,9 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
   an OAI pod with several cells), are in the profile guide.
 
 ### Added
+- `ExperimentRun(..., record_registry_metrics=True)` also records every metric of the metric registry, one query per
+  layer (a histogram by its `_sum` and `_count`), so a run's analysis sees every RAN, core and probe metric, not only
+  the named queries.
 - Analysis of a recorded run (`nador.analysis`), with operations that assume nothing about what its sections mean:
   `shifts` finds where each series changes level, starts or stops, from the series itself; `summarize` gives a
   series' statistics over any window (range, percentiles, spread, trend, gaps); `compare_windows` compares two

@@ -400,6 +400,8 @@ def _cumulative(series: Series, metric: Metric | None) -> bool:
     """Whether the series is a running total read as it is (no rate or increase in its query)."""
     if re.search(r"\b(rate|irate|increase|delta|deriv)\s*\(", series.query):
         return False
+    if metric is not None and metric.type in ("histogram", "summary"):
+        return re.search(r"_(sum|count|bucket)$", series.labels.get("__name__", "")) is not None  # its raw totals
     if metric is not None:
         return metric.type == "counter" or "running total" in metric.meaning
     return bool(re.search(r"[a-z0-9]_total\b", series.labels.get("__name__") or series.query))
