@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from nador.metric_registry import load_registry
 from nador.probes import enabled_probes
 
 from .loki_export import OCUDU_PHY_DETAIL, PAGE_LIMIT, collect_logs, count_lines, log_query
@@ -36,6 +37,7 @@ class RunOptions(BaseModel):
     collect_setup: bool = True
     collect_ue_context: bool = True
     collect_csi: bool = False
+    record_registry_metrics: bool = False
     setup_hosts: list[Annotated[str, Field(min_length=1)]] | None = None
     mapper_url: str | None = None
     interval_seconds: float = Field(default=2, ge=0.1, le=3600, allow_inf_nan=False)
@@ -110,12 +112,18 @@ class PrometheusExport(Collector):
         self.step = step
 
     def _queries(self, run: "ExperimentRun") -> list[dict[str, str]]:
-        """The configured queries, plus every host-probe series when a host probe runs."""
+        """The configured queries, plus every host-probe series when a host probe runs, and with
+        ``record_registry_metrics`` every metric of the metric registry (one query per layer).
+        """  # noqa: D205
         queries = load_queries(self.queries_file)
         if run.monitoring is not None and HOST_PROBE_QUERY["name"] not in {query["name"] for query in queries}:
             config = run.monitoring.deployment_model.monitoring.host_probe_config()
             if enabled_probes(config):
                 queries.append(dict(HOST_PROBE_QUERY))
+        if run.options.record_registry_metrics:
+            names = {query["name"] for query in queries}
+            recorded = ("nador_",) if HOST_PROBE_QUERY["name"] in names else ()  # already in host_probes_raw
+            queries += [query for query in load_registry().recording_queries(recorded) if query["name"] not in names]
         return queries
 
     @staticmethod

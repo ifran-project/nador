@@ -53,6 +53,7 @@ and raised as a `RuntimeWarning`; it does not fail the run.
 | `setup_hosts` | every reachable node | Only snapshot these nodes |
 | `collect_ue_context` | True | Sample the UE context during the run |
 | `collect_csi` | False | Cut the CSI file of every logging gNB/DU by section into `csi/<component>/` (needs the `csi` metric) |
+| `record_registry_metrics` | False | Also record every metric of the [metric registry](metrics.md), one query per layer (`registry_ran`, `registry_core`...); a histogram by its `_sum` and `_count`. Runs get larger, and [analyses](analysis.md) see every RAN, core and probe metric, not only the named queries |
 | `mapper_url` | deployed mapper | A UE mapper reachable directly, instead of through the cluster |
 | `namespace`, `service`, `service_port` | monitoring namespace, "ue-mapper-api", 8080 | Where the UE mapper runs |
 | `interval_seconds` | 2 | Seconds between UE context samples |

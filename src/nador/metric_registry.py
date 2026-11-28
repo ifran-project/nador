@@ -100,6 +100,24 @@ class MetricRegistry(StrictBaseModel):
         matching = [family for family in self.families if name.startswith(family.prefix)]
         return max(matching, key=lambda family: len(family.prefix), default=None)
 
+    def recording_queries(self, exclude_prefixes: tuple[str, ...] = ()) -> list[dict[str, str]]:
+        """Queries that record every metric of the registry, one per layer, for an experiment run.
+
+        Each reads its metrics' raw series: a histogram or a summary by its ``_sum`` and ``_count`` (not its buckets,
+        which multiply the series), so its mean can be computed. ``exclude_prefixes`` leaves out metrics another query
+        of the run already records.
+        """
+        by_layer: dict[str, list[str]] = {}
+        for name, metric in self.metrics.items():
+            if name.startswith(exclude_prefixes) if exclude_prefixes else False:
+                continue
+            series = [f"{name}_sum", f"{name}_count"] if metric.type in ("histogram", "summary") else [name]
+            by_layer.setdefault(metric.layer, []).extend(series)
+        return [
+            {"name": f"registry_{layer}", "query": '{__name__=~"' + "|".join(sorted(names)) + '"}'}
+            for layer, names in sorted(by_layer.items())
+        ]
+
     def unverified(self) -> list[str]:
         """The metrics and queries no person has checked yet, as ``metrics.<name>`` and ``queries.<name>``."""
         sections = {"metrics": self.metrics, "queries": self.queries}
