@@ -15,10 +15,11 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from nador.metric_registry import load_registry
 from nador.probes import enabled_probes
 
 from .loki_export import OCUDU_PHY_DETAIL, PAGE_LIMIT, collect_logs, count_lines, log_query
-from .prometheus_export import export_ranges, load_queries, split_windows
+from .prometheus_export import export_ranges, load_queries, several_cells, split_windows
 from .ssh_tunnel import loki_connection, prometheus_connection
 
 if TYPE_CHECKING:
@@ -36,6 +37,7 @@ class RunOptions(BaseModel):
     collect_setup: bool = True
     collect_ue_context: bool = True
     collect_csi: bool = False
+    record_registry_metrics: bool = False
     setup_hosts: list[Annotated[str, Field(min_length=1)]] | None = None
     mapper_url: str | None = None
     interval_seconds: float = Field(default=2, ge=0.1, le=3600, allow_inf_nan=False)
@@ -110,13 +112,42 @@ class PrometheusExport(Collector):
         self.step = step
 
     def _queries(self, run: "ExperimentRun") -> list[dict[str, str]]:
-        """The configured queries, plus every host-probe series when a host probe runs."""
+        """The configured queries, plus every host-probe series when a host probe runs, and with
+        ``record_registry_metrics`` every metric of the metric registry (one query per layer).
+        """  # noqa: D205
         queries = load_queries(self.queries_file)
         if run.monitoring is not None and HOST_PROBE_QUERY["name"] not in {query["name"] for query in queries}:
             config = run.monitoring.deployment_model.monitoring.host_probe_config()
             if enabled_probes(config):
                 queries.append(dict(HOST_PROBE_QUERY))
+        if run.options.record_registry_metrics:
+            names = {query["name"] for query in queries}
+            recorded = ("nador_",) if HOST_PROBE_QUERY["name"] in names else ()  # already in host_probes_raw
+            queries += [query for query in load_registry().recording_queries(recorded) if query["name"] not in names]
         return queries
+
+    @staticmethod
+    def _may_run_the_oai_parser(run: "ExperimentRun") -> bool:
+        """Whether the run's RAN may have the OAI metrics parser (unknown without a monitoring manager)."""
+        if run.monitoring is None:
+            return True
+        model = run.monitoring.deployment_model
+        metrics = model.monitoring.metrics
+        return str(model.ran.implementation) == "oai" and bool(metrics.ran_kpis or metrics.csi is not None)
+
+    async def _warn_about_several_cells(self, run: "ExperimentRun", url: str, start: float, end: float) -> None:
+        """Warn when an OAI pod served several cells: its L1 metrics are not per cell."""
+        try:
+            pods = await asyncio.to_thread(several_cells, url, start, end, self.step)
+        except (OSError, ValueError):
+            return  # the check must not fail the export; the dashboard shows the cell count too
+        if pods:
+            run.warn(
+                self.label,
+                f"OAI gNB/DU pods with several cells: {', '.join(pods)}. Their L1 metrics (oai_gnb_l1_*: I0 noise, "
+                "PRACH I0, blacklisted PRBs, DLSCH, ULSCH) and a DU pod's PRB saturation cannot be attributed to a "
+                "cell; do not use them for these pods (see 'Several gNBs, DUs and cells' in the profile guide).",
+            )
 
     async def collect(self, run: "ExperimentRun", start: float, end: float) -> None:
         """Export metrics for the run and split them into campaign and section windows."""
@@ -133,6 +164,8 @@ class PrometheusExport(Collector):
                 step=self.step,
                 queries=self._queries(run),
             )
+            if self._may_run_the_oai_parser(run):
+                await self._warn_about_several_cells(run, url, start, end)
         for query in summary["queries"]:
             if query.get("error"):
                 run.error(query["name"], query["error"])

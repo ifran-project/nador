@@ -21,7 +21,7 @@ notebook cell marks it `cancelled` and still stops every collector.
 
 | Path | Content |
 | --- | --- |
-| `experiment_metadata.json` | name, run id, time zone, status (`completed`, `failed`, `cancelled`), errors |
+| `experiment_metadata.json` | name, run id, time zone, status (`completed`, `failed`, `cancelled`), errors, warnings |
 | `timeline_events.jsonl`, `timeline_summary.*`, `timeline_recap.txt` | each section's start, end and status |
 | `prometheus_timeseries.csv`, `prometheus_export_summary.json` | every query of the queries file, at `step` resolution |
 | `by_window/` | the same samples split per section |
@@ -33,6 +33,10 @@ notebook cell marks it `cancelled` and still stops every collector.
 
 If a collector fails, the run records it under `collection_errors`, finishes the others, and raises
 at the end so a failure is never silent.
+
+A caveat about data that was collected, such as an OAI gNB or DU pod that served several cells (its L1 metrics are
+not per cell, see [Several gNBs, DUs and cells](profile.md#several-gnbs-dus-and-cells)), is recorded under `warnings`
+and raised as a `RuntimeWarning`; it does not fail the run.
 
 ## Options
 
@@ -49,6 +53,7 @@ at the end so a failure is never silent.
 | `setup_hosts` | every reachable node | Only snapshot these nodes |
 | `collect_ue_context` | True | Sample the UE context during the run |
 | `collect_csi` | False | Cut the CSI file of every logging gNB/DU by section into `csi/<component>/` (needs the `csi` metric) |
+| `record_registry_metrics` | False | Also record every metric of the [metric registry](metrics.md), one query per layer (`registry_ran`, `registry_core`...); a histogram by its `_sum` and `_count`. Runs get larger, and [analyses](analysis.md) see every RAN, core and probe metric, not only the named queries |
 | `mapper_url` | deployed mapper | A UE mapper reachable directly, instead of through the cluster |
 | `namespace`, `service`, `service_port` | monitoring namespace, "ue-mapper-api", 8080 | Where the UE mapper runs |
 | `interval_seconds` | 2 | Seconds between UE context samples |

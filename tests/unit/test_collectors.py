@@ -4,7 +4,7 @@ import json
 from contextlib import asynccontextmanager
 
 import pytest
-from support import manager, matrix, options, profile
+from support import manager, matrix, network, options, profile
 
 from nador.artifacts import ExperimentRun, collectors
 
@@ -129,12 +129,83 @@ def through(url):
     return connection
 
 
+CELLS = "max by (namespace, service) (oai_gnb_cells)"
+
+
+def cells(count):
+    """Prometheus answering an OAI pod with ``count`` cells, and one sample for every other query."""
+    du = {"namespace": "ran", "service": "metrics-ran-du1"}
+    return lambda q: (
+        matrix((du, [(float(q["start"]), str(count))]))
+        if q["query"] == CELLS
+        else matrix(({}, [(float(q["start"]), "1")]))
+    )
+
+
+async def test_a_run_warns_when_an_oai_pod_served_several_cells(tmp_path, http, queries):
+    http.routes["/api/v1/query_range"] = cells(2)
+    with pytest.warns(RuntimeWarning, match=r"several cells: ran/metrics-ran-du1\. Their L1 metrics"):
+        await experiment(tmp_path / "run", prometheus_url=http.url, queries_file=queries)
+    (warning,) = metadata(tmp_path / "run")["warnings"]
+    assert warning.startswith("prometheus: OAI gNB/DU pods with several cells: ran/metrics-ran-du1.")
+    assert metadata(tmp_path / "run")["status"] == "completed"  # a caveat, not a failed collection
+
+
+async def test_one_cell_per_pod_gives_no_warning(tmp_path, http, queries):
+    http.routes["/api/v1/query_range"] = cells(1)
+    await experiment(tmp_path / "run", prometheus_url=http.url, queries_file=queries)  # filterwarnings=error
+    assert "warnings" not in metadata(tmp_path / "run")
+
+
+async def test_the_cell_check_needs_a_ran_that_may_run_the_oai_parser(tmp_path, http, queries, monkeypatch):
+    http.routes["/api/v1/query_range"] = cells(2)
+    monkeypatch.setattr(collectors, "prometheus_connection", through(http.url))
+    ocudu = manager(profile(metrics={"ran_kpis": options("ran_kpis")}), network(ran="ocudu"))
+    await experiment(tmp_path / "run", monitoring=ocudu, queries_file=queries, **NO_HOSTS)
+    assert CELLS not in [query["query"] for _, query in http.requests]
+
+
 async def test_the_monitoring_manager_opens_prometheus_and_adds_host_probe_series(tmp_path, http, queries, monkeypatch):
     http.routes["/api/v1/query_range"] = lambda q: matrix(({}, [(float(q["start"]), "1")]))
     monkeypatch.setattr(collectors, "prometheus_connection", through(http.url))
     monitoring = manager(profile(metrics={"scheduler_wait": options("scheduler_wait")}))
     await experiment(tmp_path / "run", monitoring=monitoring, queries_file=queries, **NO_HOSTS)
     assert [query["query"] for _, query in http.requests] == ["rtt", '{__name__=~"nador_.*"}']
+
+
+async def test_record_registry_metrics_also_records_every_metric_of_the_registry(tmp_path, http, queries):
+    http.routes["/api/v1/query_range"] = lambda q: matrix(({}, [(float(q["start"]), "1")]))
+    await experiment(
+        tmp_path / "run", prometheus_url=http.url, queries_file=queries, record_registry_metrics=True, **NO_HOSTS
+    )
+    recorded = {query["query"] for _, query in http.requests}
+    ran = next(query for query in recorded if "ue_dl_brate" in query)
+    assert ran.startswith('{__name__=~"')
+    assert "oai_gnb_mac_dl_bler" in ran
+    user_plane = next(query for query in recorded if "gtp_teid_latency_observed_ns" in query)
+    assert "gtp_teid_latency_observed_ns_sum" in user_plane  # a histogram by its sum and count, not its buckets
+    assert "gtp_teid_latency_observed_ns_bucket" not in user_plane
+    summary = json.loads((tmp_path / "run" / "prometheus_export_summary.json").read_text())
+    assert {query["name"] for query in summary["queries"]} >= {"rtt", "registry_ran", "registry_core"}
+
+
+async def test_registry_metrics_the_host_probe_query_records_are_not_recorded_twice(
+    tmp_path, http, queries, monkeypatch
+):
+    http.routes["/api/v1/query_range"] = lambda q: matrix(({}, [(float(q["start"]), "1")]))
+    monkeypatch.setattr(collectors, "prometheus_connection", through(http.url))
+    monitoring = manager(profile(metrics={"scheduler_wait": options("scheduler_wait")}))
+    await experiment(
+        tmp_path / "run", monitoring=monitoring, queries_file=queries, record_registry_metrics=True, **NO_HOSTS
+    )
+    recorded = [query["query"] for _, query in http.requests]
+    host, registry = (
+        '{__name__=~"nador_.*"}',
+        [query for query in recorded if "ue_dl_brate" in query or "amf_session" in query],
+    )
+    assert host in recorded
+    assert registry
+    assert not [query for query in recorded if query not in ("rtt", host) and "nador_" in query]
 
 
 async def test_logs_are_exported_when_the_profile_keeps_them(tmp_path, http, monkeypatch):

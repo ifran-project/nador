@@ -8,6 +8,69 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
+### Fixed
+- The OAI metrics parser image reads OAI 2026.w42's stats files correctly (nador-images#15): the downlink and uplink
+  CCE failures apart (`oai_gnb_mac_dl_cce_fail`, `oai_gnb_mac_ul_cce_fail`), each PRB's I0 at its own index,
+  negative values (PRACH I0, ULSCH power, power headroom), any number of HARQ rounds (`oai_gnb_mac_dlsch_rounds` and
+  `oai_gnb_mac_ulsch_rounds` with a `round` label), and the UE's average SINR (`oai_gnb_mac_avg_sinr_db`). The former
+  `oai_gnb_mac_cce_fail` and `oai_gnb_mac_*sch_rounds_a` to `_d` are deprecated; the metric registry says so and
+  describes the new metrics.
+- The named queries `same_packet_upf_rtt_mean_ms`, `same_packet_gnb_rtt_mean_ms` and `same_packet_gap_mean_ms`
+  returned nothing: they read the packet pairer's histograms (`*_observed_ns`) now, as their 5 s versions do, instead
+  of its gauges.
+- OCUDU Grafana dashboard with several DUs or gNBs: a `RAN component` selector filters the RAN panels, each curve is
+  named after its component (`du01 · ue_rnti=...`), totals are given per component, and connected UEs are counted
+  per cell, since two DUs can give a UE the same RNTI. The CPU and memory panels show the DU, CU, CU-CP and CU-UP
+  pods as well as the gNB pod.
+- OCUDU UEs are named in the dashboard panels per RNTI and in a UE identity table, as with OAI. The OCUDU collector
+  writes the C-RNTI in hex (`rnti="4601"`), as OCUDU logs it and the RNTI mapper reports it, instead of in decimal
+  (`17921`); this also changes the `rnti` label of the exported OCUDU KPIs. With an OCUDU CU-CP and several DUs, the
+  RNTI mapper names the DU of each UE (needs the rnti-mapper image of nador-images with the DU table).
+- OAI and OCUDU dashboards with several cells on one gNB or DU: a UE is named by its cell (`pci` of the RNTI mapper)
+  when the mapper knows it, else by its RNTI only when no other UE of the component has that RNTI, and never with a
+  guessed name. The OAI panels and the RRC ARFCN and SCS show the cell (`pci`) of each curve, and the UE identity table
+  its PCI. The uplink PRB saturation of a UE uses the PRBs of its cell when the gNB lists its cells. Needs the
+  nador-images oai-gnb-metrics-parser 2026.w46-1 and rnti-mapper images with the cell labels; with older images the
+  panels show what they showed before. What is per pod and per cell, and the one unsupported case (the L1 metrics of
+  an OAI pod with several cells), are in the profile guide.
+
+### Added
+- `ExperimentRun(..., record_registry_metrics=True)` also records every metric of the metric registry, one query per
+  layer (a histogram by its `_sum` and `_count`), so a run's analysis sees every RAN, core and probe metric, not only
+  the named queries.
+- Analysis of a recorded run (`nador.analysis`), with operations that assume nothing about what its sections mean:
+  `shifts` finds where each series changes level, starts or stops, from the series itself; `summarize` gives a
+  series' statistics over any window (range, percentiles, spread, trend, gaps); `compare_windows` compares two
+  windows the caller chooses; `timeline` and `around` put sections, UEs seen, lost or moved, bursts of error lines and
+  shifts in time order. Each result carries its query, labels, values and samples, and the metric registry's meaning,
+  unit and better direction.
+- A metric registry (`assets/metric_registry.yaml`, read with `nador.metric_registry.load_registry()`): what each
+  RAN, core and probe metric means, its unit, which way is good, the labels that identify a UE, how to aggregate it
+  and which profile metric collects it; the platform's metrics by family; and NADOR's named queries with the metrics
+  they read. Each metric was checked against the code that produces it (nador-images, OAI 2026.w42, OCUDU
+  release_26_04, Open5GS 2.8.0), which its entry cites, and `caveats` say where a metric is wrong or empty: for
+  example `mac_throughput` stays empty with OAI 2026.w42 to 2026.w47, which print no per-LCID byte counts.
+- Loki queries can read the newest lines first (`query_logs(direction="backward")`).
+- A warning when an OAI gNB or DU pod serves several cells, whose L1 metrics are then not per cell: the OAI
+  dashboard's "Cells per gNB/DU pod" panel turns red, and `ExperimentRun` raises a `RuntimeWarning` and records it
+  under `warnings` in `experiment_metadata.json`.
+
+### Changed
+- **Breaking:** NADOR requires IFRAN 0.0.7.
+- NADOR reaches a node the way IFRAN does: with the deployment SSH defaults (`params.ssh`) under the node's own
+  `ssh_info`. This applies to its Ansible runs, its Prometheus and Loki tunnels, CSI collection and the CSI live view,
+  and `Iperf`. The SSH connection timeout is the `timeout` of these settings (30 s by default) instead of a fixed 10 s.
+- `Iperf` runs its server-side commands through IFRAN's `ProvisioningManagement`, like the rest of NADOR, and
+  installs iperf3 on the server node only when it is missing.
+- Examples: the Grafana tunnel cell builds its command with `nador.ssh`, and the R2Lab examples call
+  `ue.configure()` before `ue.connect()`, which IFRAN 0.0.7 requires for COTS UEs.
+- The changelog check skips the image update pull requests that nador-images opens.
+- The OAI metrics parser of NADOR's OAI charts is pinned in `images.json` (`oai_gnb_metrics_parser`) and updated by
+  the nador-images pull requests like the other images; a profile cannot override it (`images:`), as it is deployed
+  with the RAN.
+
 ## [1.1.1] - 2026-11-25
 
 ### Fixed
@@ -41,6 +104,7 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 - OCUDU log settings that hide what monitoring reads are refused before deployment.
 - IMSIs read as octal numbers in the UE names of the RNTI mapper.
 
-[Unreleased]: https://github.com/ifran-project/nador/compare/v1.1.1...develop
+[Unreleased]: https://github.com/ifran-project/nador/compare/v1.2.0...develop
+[1.2.0]: https://github.com/ifran-project/nador/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/ifran-project/nador/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ifran-project/nador/compare/v1.0.0...v1.1.0
