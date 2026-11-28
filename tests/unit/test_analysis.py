@@ -1,0 +1,207 @@
+"""Analysing a recorded run: what changed against the baseline, section by section, and what happened when."""
+
+import csv
+import json
+
+import pytest
+
+from nador.analysis import around, compare_windows, load_run, shifts, summarize, timeline
+
+T0 = 1_700_000_000.0
+FIELDS = ["query_name", "query", "timestamp", "value", "metric_json"]
+
+
+def recorded(directory, sections, series, logs=(), ue_samples=()):
+    """A run folder as ExperimentRun saves it: sections, samples, logs and UE context."""
+    events = []
+    for name, start, end in sections:
+        events += [
+            {"level": "section", "phase": "start", "name": name, "epoch": T0 + start},
+            {"level": "section", "phase": "end", "name": name, "epoch": T0 + end, "status": "completed"},
+        ]
+    (directory / "timeline_events.jsonl").write_text("".join(json.dumps(event) + "\n" for event in events))
+    with (directory / "prometheus_timeseries.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, FIELDS)
+        writer.writeheader()
+        for query_name, query, labels, values in series:
+            for offset, value in values:
+                writer.writerow(
+                    {
+                        "query_name": query_name,
+                        "query": query,
+                        "timestamp": T0 + offset,
+                        "value": value,
+                        "metric_json": json.dumps({**labels, "instance": "10.0.0.1:9100", "job": "x"}),
+                    }
+                )
+    (directory / "logs").mkdir()
+    (directory / "logs" / "loki.jsonl").write_text(
+        "".join(
+            json.dumps(
+                {
+                    "timestamp_ns": str(int((T0 + offset) * 1e9)),
+                    "line": line,
+                    "labels": {"namespace": "oai-ran", "pod": "gnb-0", "container": "gnb"},
+                }
+            )
+            + "\n"
+            for offset, line in logs
+        )
+    )
+    (directory / "ue_context").mkdir()
+    (directory / "ue_context" / "history.jsonl").write_text(
+        "".join(
+            json.dumps({"status": "ok", "request_started_at": T0 + offset, "ues": ues}) + "\n"
+            for offset, ues in ue_samples
+        )
+    )
+    return directory
+
+
+def steady(start, end, value, noise=0.0):
+    """One sample per second, alternating around ``value`` by ``noise``."""
+    return [(t, value + (noise if t % 2 else -noise)) for t in range(start, end)]
+
+
+SECTIONS = [("idle", 0, 10), ("iperf", 10, 30)]  # names mean nothing to the analysis
+RTT = ("direct_mean_ms_5s", "rate(gtp_teid_latency_observed_ns_sum[5s]) / rate(gtp_teid_latency_observed_ns_count[5s])")
+
+
+@pytest.fixture
+def run(tmp_path):
+    latency = steady(0, 15, 10.0, 0.5) + steady(15, 30, 40.0, 0.5)
+    series = [
+        (*RTT, {"imsi": "001010000000101", "probe_role": "upf"}, latency),
+        (*RTT, {"imsi": "001010000000102", "probe_role": "upf"}, steady(0, 30, 12.0, 0.6)),  # noise only
+        (
+            "n3_throughput_bps",
+            "8 * rate(gtp_throughput_bytes_total[5s])",
+            {"imsi": "001010000000101"},
+            steady(10, 30, 5e6),
+        ),  # only while traffic runs
+        (
+            "container_cpu_cores_5s",
+            "sum(rate(container_cpu_usage_seconds_total[5s]))",
+            {"namespace": "monitoring", "pod": "loki-0", "container": "loki"},
+            steady(0, 10, 0.01) + steady(10, 30, 0.5),
+        ),
+        (
+            "pod_container_restarts_total",
+            "kube_pod_container_status_restarts_total",
+            {"namespace": "oai-ran", "pod": "gnb-0"},
+            [(t, 0.0) for t in range(12)] + [(t, float(t - 11)) for t in range(12, 30)],
+        ),
+    ]
+    logs = [
+        (12.0, "UE 2eb2: dlsch_errors 0, CCE fail 0"),
+        (13.0, "UE 2eb2: dlsch_errors 0, CCE fail 0"),
+        (14.0, "UE 2eb2: dlsch_errors 0, CCE fail 0"),
+        (15.0, "[MAC] error: no PUCCH resource"),
+        (15.5, "[MAC] error: no PUCCH resource"),
+        (16.0, "[MAC] error: no PUCCH resource"),
+    ]
+    ue = {
+        "imsi": "001010000000101",
+        "ue_ip": "11.1.1.2",
+        "gnb_id": "gnb-a",
+        "slice_id": "01:ffffff",
+        "ul_teid": "1",
+        "dl_teid": "2",
+    }
+    ue_samples = [(1.0, [ue]), (11.0, [ue | {"gnb_id": "gnb-b"}]), (25.0, [])]
+    return recorded(tmp_path, SECTIONS, series, logs, ue_samples)
+
+
+def test_a_level_shift_is_found_in_the_series_itself_with_no_reference_window(run):
+    (shift,) = [s for s in shifts(run) if "001010000000101" in s.about.series and s.kind == "shift"]
+    assert (shift.offset, shift.before, shift.after) == (15.0, 9.5, 40.5)  # medians of 15 alternating samples
+    assert (shift.samples_before, shift.samples_after) == (15, 15)
+    assert shift.about.unit == "ms"
+    assert shift.about.better == "lower"  # the registry's, as information
+    assert shift.about.query.startswith("rate(gtp_teid_latency_observed_ns_sum")
+
+
+def test_noise_alone_is_not_a_shift(run):
+    assert not [s for s in shifts(run) if "001010000000102" in s.about.series]
+
+
+def test_a_series_that_begins_late_starts(run):
+    (start,) = [s for s in shifts(run) if s.about.query_name == "n3_throughput_bps"]
+    assert (start.kind, start.offset, start.after) == ("starts", 10.0, 5e6)
+
+
+def test_a_running_total_is_analysed_by_its_increase_per_second(run):
+    (shift,) = [s for s in shifts(run) if s.about.query_name == "pod_container_restarts_total"]
+    assert shift.about.compared == "increase per second"
+    assert (shift.offset, shift.before, shift.after) == (12.0, 0.0, 1.0)
+
+
+def test_nador_own_pods_are_left_out_unless_asked(run):
+    assert not [s for s in shifts(run) if s.about.query_name == "container_cpu_cores_5s"]
+    assert [s for s in shifts(run, monitoring_namespace=None) if s.about.query_name == "container_cpu_cores_5s"]
+
+
+def test_a_summary_over_any_window_gives_range_percentiles_trend_and_gaps(run):
+    rtt = next(x for x in summarize(run, "5:25", contains="direct_mean") if "001010000000101" in x.about.series)
+    assert (rtt.window, rtt.samples, rtt.minimum, rtt.maximum) == ("5:25", 20, 9.5, 40.5)
+    assert rtt.slope > 0  # it rises over the window
+    assert rtt.gaps == 0
+    idle = next(x for x in summarize(run, "idle", contains="n3_throughput"))
+    assert idle.samples == 0  # a window with no samples says so
+
+
+def test_two_windows_are_compared_without_either_being_a_reference(run):
+    differences = compare_windows(run, "0:15", "15:30", contains="direct_mean")
+    first = differences[0]
+    assert "001010000000101" in first.about.series
+    assert (first.a.median, first.b.median, first.change) == (9.5, 40.5, 31.0)
+    assert first.noise > 5
+
+
+def test_an_unknown_window_says_what_windows_exist(run):
+    with pytest.raises(ValueError, match=r"Unknown window 'busy'.*\['idle', 'iperf'\].*12:30"):
+        summarize(run, "busy")
+
+
+def test_the_timeline_orders_sections_ues_error_bursts_and_shifts(run):
+    events = timeline(run)
+    kinds = [(event.offset, event.kind, event.what) for event in events]
+    assert (0.0, "section", "section idle started") in kinds
+    assert (1.0, "ue", "UE 001010000000101 seen") in kinds
+    assert (11.0, "ue", "UE 001010000000101 moved to gNB gnb-b") in kinds
+    assert (25.0, "ue", "UE 001010000000101 no longer seen") in kinds
+    bursts = [event for event in events if event.kind == "logs"]
+    assert [b.what for b in bursts] == ["3 error lines from oai-ran/gnb-0/gnb in 1.0 s"]  # counts are not errors
+    assert (15.0, "shift", "rises") in [(e.offset, e.kind, e.what.split()[-1]) for e in events]
+    assert [event.time for event in events] == sorted(event.time for event in events)
+
+
+def test_around_a_moment_gives_what_happened_near_it_nearest_first(run):
+    near = around(run, 15.0, within=1.0)
+    assert near[0].offset == 15.0
+    assert {e.kind for e in near} == {"shift", "logs"}
+    assert all(abs(e.offset - 15.0) <= 1.0 for e in near)
+
+
+def test_a_query_matching_several_metrics_keeps_them_apart(tmp_path):
+    labels = {"rnti": "4601", "pci": "1"}
+    series = [
+        ("ocudu", "{__name__=~'ue_.*'}", {"__name__": "ue_cqi", **labels}, steady(0, 30, 15.0)),
+        (
+            "ocudu",
+            "{__name__=~'ue_.*'}",
+            {"__name__": "ue_dl_nof_nok", **labels},
+            steady(0, 10, 0.0) + steady(10, 30, 50.0),
+        ),
+    ]
+    run = load_run(recorded(tmp_path, SECTIONS, series))
+    assert sorted(series.name for series in run.series) == [
+        'ue_cqi{pci="1",rnti="4601"}',
+        'ue_dl_nof_nok{pci="1",rnti="4601"}',
+    ]
+    (shift,) = shifts(run)
+    assert (shift.about.series, shift.about.better, shift.about.unit) == (
+        'ue_dl_nof_nok{pci="1",rnti="4601"}',
+        "lower",
+        "transmissions",
+    )
