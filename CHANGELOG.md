@@ -8,6 +8,8 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
 ### Fixed
 - The OAI metrics parser image reads OAI 2026.w42's stats files correctly (nador-images#15): the downlink and uplink
   CCE failures apart (`oai_gnb_mac_dl_cce_fail`, `oai_gnb_mac_ul_cce_fail`), each PRB's I0 at its own index,
@@ -102,6 +104,7 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 - OCUDU log settings that hide what monitoring reads are refused before deployment.
 - IMSIs read as octal numbers in the UE names of the RNTI mapper.
 
-[Unreleased]: https://github.com/ifran-project/nador/compare/v1.1.1...develop
+[Unreleased]: https://github.com/ifran-project/nador/compare/v1.2.0...develop
+[1.2.0]: https://github.com/ifran-project/nador/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/ifran-project/nador/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ifran-project/nador/compare/v1.0.0...v1.1.0
