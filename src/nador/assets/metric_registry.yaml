@@ -2129,6 +2129,9 @@ metrics:
     type: gauge
     unit: UEs
     meaning: 'Connected UEs of each gNB or DU: UEs whose MAC stats list LCID 4 (a data bearer)'
+    caveats:
+    - 'Empty with OAI 2026.w42 to 2026.w47: it counts the UEs with LCID 4 in oai_gnb_mac_lcid_tx_bytes, which those versions
+      never export'
     labels: [source_namespace, ran_component]
     source: NADOR's KPI calculator (nador-images kpi-calculator-oai), from the OAI parser's metrics
     produced_by: ran.ran_kpis
@@ -2256,6 +2259,7 @@ metrics:
     better: lower
     caveats:
     - 'not per cell when the pod serves several cells (oai_gnb_cells > 1): every L1 instance rewrites nrL1_stats.log'
+    - 'OAI prints the per-antenna I0 only with more than one RX antenna (nb_antennas_rx > 1): absent with one'
     labels: [antenna]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
@@ -2491,6 +2495,9 @@ metrics:
     unit: dB
     meaning: Average SINR of the UE's measurement reports since the previous stats dump
     better: higher
+    caveats:
+    - 'OAI prints it only once the UE has reported an L1-SINR in a CSI report (num_sinr_meas > 0): absent without SINR reporting,
+      as with RFsim and IFRAN''s default gNB configuration'
     ue_labels: [rnti, pci, cell_id]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
@@ -2498,6 +2505,7 @@ metrics:
     evidence:
     - 'source: nador-images 94beb6b oai-gnb-metrics-parser/gnb-log-parser.py'
     - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/main.c (dump_mac_stats)'
+    - 'source: OAI 2026.w42 openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_uci.c'
     - exporter help text
     verified: true
   oai_gnb_mac_cce_fail:
@@ -2528,6 +2536,9 @@ metrics:
     type: gauge
     meaning: Wideband CQI of the UE's last CSI report
     better: higher
+    caveats:
+    - 'OAI prints CQI, RI and PMI only after a CSI report from the UE (CSI_report print_report): absent without CSI reporting,
+      as with RFsim and IFRAN''s default gNB configuration'
     ue_labels: [rnti, pci, cell_id]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
@@ -2855,6 +2866,9 @@ metrics:
     layer: ran
     type: gauge
     meaning: 'Precoding matrix indicator of the UE''s last CSI report: index 0 is i1, index 1 is i2'
+    caveats:
+    - 'OAI prints CQI, RI and PMI only after a CSI report from the UE (CSI_report print_report): absent without CSI reporting,
+      as with RFsim and IFRAN''s default gNB configuration'
     ue_labels: [rnti, pci, cell_id]
     labels: [index]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
@@ -2956,6 +2970,9 @@ metrics:
     type: gauge
     meaning: Rank indicator of the UE's last CSI report (layers)
     better: higher
+    caveats:
+    - 'OAI prints CQI, RI and PMI only after a CSI report from the UE (CSI_report print_report): absent without CSI reporting,
+      as with RFsim and IFRAN''s default gNB configuration'
     ue_labels: [rnti, pci, cell_id]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
     produced_by: ran.ran_kpis
@@ -4537,6 +4554,9 @@ metrics:
     type: counter
     meaning: Number of authentication failure messages received by the AMF
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_amffunction_amf_authfail[30s]) for events per second, increase(fivegs_amffunction_amf_authfail[5m])
       for a count
@@ -4631,6 +4651,9 @@ metrics:
     type: counter
     meaning: Number of failed emergency registrations at the AMF
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_amffunction_rm_regemergfail[30s]) for events per second, increase(fivegs_amffunction_rm_regemergfail[5m])
       for a count
@@ -4672,6 +4695,9 @@ metrics:
     type: counter
     meaning: Number of failed initial registrations at the AMF
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_amffunction_rm_reginitfail[30s]) for events per second, increase(fivegs_amffunction_rm_reginitfail[5m])
       for a count
@@ -4725,6 +4751,9 @@ metrics:
     type: counter
     meaning: Number of failed mobility registration updates at the AMF
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_amffunction_rm_regmobfail[30s]) for events per second, increase(fivegs_amffunction_rm_regmobfail[5m])
       for a count
@@ -4766,6 +4795,9 @@ metrics:
     type: counter
     meaning: Number of failed periodic registration update requests at the AMF
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_amffunction_rm_regperiodfail[30s]) for events per second, increase(fivegs_amffunction_rm_regperiodfail[5m])
       for a count
@@ -4806,6 +4838,8 @@ metrics:
     component: amf
     type: histogram
     meaning: Time of registration procedure
+    caveats:
+    - 'Open5GS 2.8.0 defines this histogram but no code records a registration time: never filled'
     use: histogram_quantile(0.95, sum by (le) (rate(fivegs_amffunction_rm_regtime_bucket[30s]))) for a percentile; rate(fivegs_amffunction_rm_regtime_sum[30s])
       / rate(fivegs_amffunction_rm_regtime_count[30s]) for the mean
     source: Open5GS AMF's own metrics
@@ -4820,12 +4854,16 @@ metrics:
     type: counter
     unit: packets
     meaning: Number of incoming GTP data packets on the N3 interface
+    caveats:
+    - 'Always 0 with Open5GS 2.8.0, whatever the traffic: the UPF code that counts it is compiled out (#if 0 in src/upf/gtp-path.c,
+      Open5GS issue #2210, for data-plane performance); NADOR''s gtp_throughput_packets_total counts N3 packets'
     use: rate(fivegs_ep_n3_gtp_indatapktn3upf[30s]) for events per second, increase(fivegs_ep_n3_gtp_indatapktn3upf[5m])
       for a count
     source: Open5GS UPF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', 'source: Open5GS v2.8.0 src/upf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   fivegs_ep_n3_gtp_indatavolumeqosleveln3upf:
     kind: exporter
@@ -4834,13 +4872,17 @@ metrics:
     type: counter
     unit: bytes
     meaning: Data volume of incoming GTP data packets per QoS level on the N3 interface
+    caveats:
+    - 'Never exported by Open5GS 2.8.0: the UPF code that counts it is compiled out (#if 0 in src/upf/gtp-path.c, Open5GS
+      issue #2210, for data-plane performance)'
     labels: [qfi]
     use: rate(fivegs_ep_n3_gtp_indatavolumeqosleveln3upf[30s]) for events per second, increase(fivegs_ep_n3_gtp_indatavolumeqosleveln3upf[5m])
       for a count
     source: Open5GS UPF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', 'source: Open5GS v2.8.0 src/upf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   fivegs_ep_n3_gtp_outdatapktn3upf:
     kind: exporter
@@ -4849,12 +4891,16 @@ metrics:
     type: counter
     unit: packets
     meaning: Number of outgoing GTP data packets on the N3 interface
+    caveats:
+    - 'Always 0 with Open5GS 2.8.0, whatever the traffic: the UPF code that counts it is compiled out (#if 0 in src/upf/gtp-path.c,
+      Open5GS issue #2210, for data-plane performance); NADOR''s gtp_throughput_packets_total counts N3 packets'
     use: rate(fivegs_ep_n3_gtp_outdatapktn3upf[30s]) for events per second, increase(fivegs_ep_n3_gtp_outdatapktn3upf[5m])
       for a count
     source: Open5GS UPF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', 'source: Open5GS v2.8.0 src/upf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   fivegs_ep_n3_gtp_outdatavolumeqosleveln3upf:
     kind: exporter
@@ -4863,13 +4909,17 @@ metrics:
     type: counter
     unit: bytes
     meaning: Data volume of outgoing GTP data packets per QoS level on the N3 interface
+    caveats:
+    - 'Never exported by Open5GS 2.8.0: the UPF code that counts it is compiled out (#if 0 in src/upf/gtp-path.c, Open5GS
+      issue #2210, for data-plane performance)'
     labels: [qfi]
     use: rate(fivegs_ep_n3_gtp_outdatavolumeqosleveln3upf[30s]) for events per second, increase(fivegs_ep_n3_gtp_outdatavolumeqosleveln3upf[5m])
       for a count
     source: Open5GS UPF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/upf/metrics.c', 'source: Open5GS v2.8.0 src/upf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   fivegs_smffunction_sm_n4sessionestabfail:
     kind: exporter
@@ -4878,6 +4928,9 @@ metrics:
     type: counter
     meaning: Number of failed N4 session establishments evidented by SMF
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_smffunction_sm_n4sessionestabfail[30s]) for events per second, increase(fivegs_smffunction_sm_n4sessionestabfail[5m])
       for a count
@@ -4932,6 +4985,9 @@ metrics:
     type: counter
     meaning: Number of PDU sessions failed to be created by the SMF
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_smffunction_sm_pdusessioncreationfail[30s]) for events per second, increase(fivegs_smffunction_sm_pdusessioncreationfail[5m])
       for a count
@@ -4999,6 +5055,9 @@ metrics:
     type: counter
     meaning: Number of failed N4 session establishments
     better: lower
+    caveats:
+    - 'Exported per cause only after a first failure with that cause: absent means no failure yet, not that the metric is
+      missing'
     labels: [cause]
     use: rate(fivegs_upffunction_sm_n4sessionestabfail[30s]) for events per second, increase(fivegs_upffunction_sm_n4sessionestabfail[5m])
       for a count
@@ -5158,13 +5217,17 @@ metrics:
     component: smf
     type: counter
     meaning: Received GTPv1C CreatePDPContextRequest messages
+    caveats:
+    - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
+      network'
     labels: [addr]
     use: rate(gtp_node_gn_rx_createpdpcontextreq[30s]) for events per second, increase(gtp_node_gn_rx_createpdpcontextreq[5m])
       for a count
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', 'source: Open5GS v2.8.0 src/smf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   gtp_node_gn_rx_deletepdpcontextreq:
     kind: exporter
@@ -5172,13 +5235,17 @@ metrics:
     component: smf
     type: counter
     meaning: Received GTPv1C DeletePDPContextRequest messages
+    caveats:
+    - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
+      network'
     labels: [addr]
     use: rate(gtp_node_gn_rx_deletepdpcontextreq[30s]) for events per second, increase(gtp_node_gn_rx_deletepdpcontextreq[5m])
       for a count
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', 'source: Open5GS v2.8.0 src/smf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   gtp_node_gn_rx_parse_failed:
     kind: exporter
@@ -5187,12 +5254,16 @@ metrics:
     type: counter
     meaning: Received GTPv1C messages discarded due to parsing failure
     better: lower
+    caveats:
+    - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
+      network'
     labels: [addr]
     use: rate(gtp_node_gn_rx_parse_failed[30s]) for events per second, increase(gtp_node_gn_rx_parse_failed[5m]) for a count
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', 'source: Open5GS v2.8.0 src/smf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   gtp_node_s5c_rx_createsession:
     kind: exporter
@@ -5200,13 +5271,17 @@ metrics:
     component: smf
     type: counter
     meaning: Received GTPv2C CreateSessionRequest messages
+    caveats:
+    - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
+      network'
     labels: [addr]
     use: rate(gtp_node_s5c_rx_createsession[30s]) for events per second, increase(gtp_node_s5c_rx_createsession[5m]) for
       a count
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', 'source: Open5GS v2.8.0 src/smf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   gtp_node_s5c_rx_deletesession:
     kind: exporter
@@ -5214,13 +5289,17 @@ metrics:
     component: smf
     type: counter
     meaning: Received GTPv2C DeleteSessionRequest messages
+    caveats:
+    - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
+      network'
     labels: [addr]
     use: rate(gtp_node_s5c_rx_deletesession[30s]) for events per second, increase(gtp_node_s5c_rx_deletesession[5m]) for
       a count
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', 'source: Open5GS v2.8.0 src/smf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   gtp_node_s5c_rx_parse_failed:
     kind: exporter
@@ -5229,13 +5308,17 @@ metrics:
     type: counter
     meaning: Received GTPv2C messages discarded due to parsing failure
     better: lower
+    caveats:
+    - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
+      network'
     labels: [addr]
     use: rate(gtp_node_s5c_rx_parse_failed[30s]) for events per second, increase(gtp_node_s5c_rx_parse_failed[5m]) for a
       count
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
     implementations: [open5gs]
-    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', exporter help text, catalog 2026-11-08]
+    evidence: ['source: Open5GS v2.8.0 src/smf/metrics.c', 'source: Open5GS v2.8.0 src/smf/gtp-path.c', exporter help text,
+      catalog 2026-11-08]
     verified: true
   gtp_peers_active:
     kind: exporter
@@ -5942,6 +6025,8 @@ metrics:
     layer: user_plane
     type: counter
     meaning: Total number of optional latency match debug events observed by the exporter
+    caveats:
+    - 'Exported only once the probe has seen a match-debug event (optional debugging): absent otherwise'
     use: rate(gtp_teid_latency_debug_events_total[30s]) for events per second, increase(gtp_teid_latency_debug_events_total[5m])
       for a count
     source: NADOR's latency probe (nador-images latency-probe, eBPF), on N3 at the gNB and the UPF
@@ -5967,6 +6052,8 @@ metrics:
     type: counter
     meaning: Samples lost between the probe's eBPF program and its exporter (perf buffer full)
     better: lower
+    caveats:
+    - 'Exported per stream only after a first lost perf-buffer event: absent means none was lost'
     labels: [probe_role, stream]
     use: rate(gtp_teid_latency_lost_events_total[30s]) for events per second, increase(gtp_teid_latency_lost_events_total[5m])
       for a count
@@ -6706,11 +6793,15 @@ metrics:
     layer: host
     type: gauge
     meaning: Bounded kernel stack IDs without symbol or causal interpretation
+    caveats:
+    - 'Never exported by NADOR 1.2.0: the CPU probe fills it only with its off_cpu option, which no profile metric turns
+      on'
     labels: [node, namespace, pod, component, stack_id]
     source: NADOR's CPU probe (nador-images extended-node)
     produced_by: host.scheduler_wait
     evidence:
     - 'source: nador-images ml-extended 7427869 extended-node/kernel_metrics.py'
+    - 'source: nador-images ml-extended 7427869 extended-node/nador_kernel/adapters.py'
     - exporter help text
     - nador-images extended-node/kernel_metrics.py
     verified: true
@@ -6719,10 +6810,14 @@ metrics:
     layer: host
     type: gauge
     meaning: Completed off-CPU intervals over currently tracked task generations
+    caveats:
+    - 'Never exported by NADOR 1.2.0: the CPU probe fills it only with its off_cpu option, which no profile metric turns
+      on'
     source: NADOR's CPU probe (nador-images extended-node)
     produced_by: host.scheduler_wait
     evidence:
     - 'source: nador-images ml-extended 7427869 extended-node/kernel_metrics.py'
+    - 'source: nador-images ml-extended 7427869 extended-node/nador_kernel/adapters.py'
     - exporter help text
     - nador-images extended-node/kernel_metrics.py
     verified: true
@@ -6731,10 +6826,14 @@ metrics:
     layer: host
     type: gauge
     meaning: Completed off-CPU durations over currently tracked task generations; can decrease when tasks exit
+    caveats:
+    - 'Never exported by NADOR 1.2.0: the CPU probe fills it only with its off_cpu option, which no profile metric turns
+      on'
     source: NADOR's CPU probe (nador-images extended-node)
     produced_by: host.scheduler_wait
     evidence:
     - 'source: nador-images ml-extended 7427869 extended-node/kernel_metrics.py'
+    - 'source: nador-images ml-extended 7427869 extended-node/nador_kernel/adapters.py'
     - exporter help text
     - nador-images extended-node/kernel_metrics.py
     verified: true

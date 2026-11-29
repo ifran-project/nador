@@ -51,7 +51,12 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
   and which profile metric collects it; the platform's metrics by family; and NADOR's named queries with the metrics
   they read. Each metric was checked against the code that produces it (nador-images, OAI 2026.w42, OCUDU
   release_26_04, Open5GS 2.8.0), which its entry cites, and `caveats` say where a metric is wrong or empty: for
-  example `mac_throughput` stays empty with OAI 2026.w42 to 2026.w47, which print no per-LCID byte counts.
+  example `mac_throughput` stays empty with OAI 2026.w42 to 2026.w47, which print no per-LCID byte counts. They also
+  say when a metric is only exported after an event or with a setting, so its absence is not read as a fault: OAI's
+  SINR, CQI, RI and PMI only with SINR or CSI reports from the UE, Open5GS's failure counters only after a first
+  failure, its GTP-C peer counters only with a 4G core; and when it never is: Open5GS 2.8.0 compiles out its N3
+  packet and per-QoS volume counters (`fivegs_ep_n3_gtp_*`, always 0 or absent; NADOR's `gtp_throughput_*` count N3
+  traffic). `describe` also takes the `_created` series a Python exporter adds to a counter or histogram.
 - Loki queries can read the newest lines first (`query_logs(direction="backward")`).
 - A warning when an OAI gNB or DU pod serves several cells, whose L1 metrics are then not per cell: the OAI
   dashboard's "Cells per gNB/DU pod" panel turns red, and `ExperimentRun` raises a `RuntimeWarning` and records it

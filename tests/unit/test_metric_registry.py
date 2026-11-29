@@ -45,6 +45,18 @@ def test_a_gauge_has_no_sum_series(registry):
     assert registry.describe("gtp_same_packet_upf_rtt_ns_sum") is None
 
 
+def test_the_creation_time_a_python_exporter_adds_is_described_by_its_counter_or_histogram(registry):
+    assert (
+        registry.describe("ngap_pdu_session_setup_requests_created")
+        is registry.metrics["ngap_pdu_session_setup_requests_total"]
+    )
+    assert (
+        registry.describe("ngap_pdu_session_setup_duration_seconds_created")
+        is registry.metrics["ngap_pdu_session_setup_duration_seconds"]
+    )
+    assert registry.describe("ue_cqi_created") is None  # a gauge has no creation time
+
+
 def test_an_infrastructure_metric_is_described_by_its_longest_family_prefix(registry):
     family = registry.describe("node_load1")
     assert isinstance(family, Family)
