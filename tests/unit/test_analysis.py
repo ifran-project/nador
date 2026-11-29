@@ -215,3 +215,10 @@ def test_a_histogram_recorded_by_its_sum_and_count_is_analysed_as_running_totals
     (shift,) = shifts(run)
     assert shift.about.compared == "increase per second"
     assert (shift.before, shift.after) == (100.0, 500.0)
+
+
+def test_a_change_that_goes_back_is_found_where_it_starts_and_where_it_ends(tmp_path):
+    # Up for 30 s in the middle of 110 s: over the whole series, the medians either side of its start are alike
+    delayed = steady(0, 42, 10.0, 0.5) + steady(42, 72, 30.0, 0.5) + steady(72, 110, 10.0, 0.5)
+    run = load_run(recorded(tmp_path, [("traffic", 0, 110)], [(*RTT, {"probe_role": "upf"}, delayed)]))
+    assert sorted((s.offset, s.before, s.after) for s in shifts(run)) == [(42.0, 10.0, 30.0), (72.0, 30.0, 10.0)]

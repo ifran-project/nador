@@ -567,25 +567,62 @@ def _series_shifts(
 
 
 def _split_points(values: list[float], sigma: float, scale: float) -> list[int]:
-    """Where a series changes level: binary segmentation, each split confirmed by the medians of its two sides."""
+    """Where a series changes level: binary segmentation, each split confirmed by the medians of its two sides.
+
+    A split the medians do not confirm, though its means differ clearly, is still searched on both sides, then tried
+    again between the shifts found around it: a change that goes back (up for a while, then down) has medians alike
+    on either side of its start over the whole series, and is found only once its end splits it off.
+    """
     points: list[int] = []
+    doubtful: list[int] = []
     segments = [(0, len(values))]
+    explore = SHIFT * max(sigma, MIN_SCALE * scale)  # a split this clear in its means is searched further
     while segments and len(points) < MAX_SHIFTS:
         lo, hi = segments.pop()
-        split = _best_split(values, lo, hi)
-        if split is None:
+        found = _best_split(values, lo, hi)
+        if found is None:
             continue
-        left, right = statistics.median(values[lo:split]), statistics.median(values[split:hi])
-        change = abs(right - left)
-        if change < SHIFT * sigma or change < MIN_RELATIVE * max(abs(left), abs(right)) or change < MIN_SCALE * scale:
+        split, score = found
+        if _confirmed(values, (lo, split, hi), sigma, scale):
+            points.append(split)
+        elif score > explore:
+            doubtful.append(split)
+        else:
             continue
-        points.append(split)
         segments += [(lo, split), (split, hi)]
+    retried = True
+    while retried and doubtful and len(points) < MAX_SHIFTS:
+        retried = False
+        for split in list(doubtful):
+            lo = max((p for p in points if p < split), default=0)
+            hi = min((p for p in points if p > split), default=len(values))
+            if split in points or (
+                split - lo >= MIN_SEGMENT and hi - split >= MIN_SEGMENT
+                and _confirmed(values, (lo, split, hi), sigma, scale)
+            ):  # fmt: skip
+                doubtful.remove(split)
+                if split not in points:
+                    points.append(split)
+                    retried = True
     return sorted(points)
 
 
-def _best_split(values: list[float], lo: int, hi: int) -> int | None:
-    """The split of values[lo:hi] that best separates two means (CUSUM statistic), each side ``MIN_SEGMENT`` long."""
+def _confirmed(values: list[float], sides: tuple[int, int, int], sigma: float, scale: float) -> bool:
+    """Whether the medians of values[lo:split] and values[split:hi] (``sides``) differ by a shift: in noise, in share
+    of the value and in share of the scale.
+    """  # noqa: D205
+    lo, split, hi = sides
+    left, right = statistics.median(values[lo:split]), statistics.median(values[split:hi])
+    change = abs(right - left)
+    return not (
+        change < SHIFT * sigma or change < MIN_RELATIVE * max(abs(left), abs(right)) or change < MIN_SCALE * scale
+    )
+
+
+def _best_split(values: list[float], lo: int, hi: int) -> tuple[int, float] | None:
+    """The split of values[lo:hi] that best separates two means (CUSUM statistic), each side ``MIN_SEGMENT`` long,
+    with its score: the difference of the means, weighted by the sides' lengths.
+    """  # noqa: D205
     if hi - lo < 2 * MIN_SEGMENT:
         return None
     total = sum(values[lo:hi])
@@ -599,7 +636,7 @@ def _best_split(values: list[float], lo: int, hi: int) -> int | None:
         score = abs(running / left - (total - running) / (n - left)) * math.sqrt(left * (n - left) / n)
         if score > best_score:
             best, best_score = k + 1, score
-    return best
+    return None if best is None else (best, best_score)
 
 
 def _number(value: float | None) -> str:

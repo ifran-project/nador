@@ -41,7 +41,8 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
   layer (a histogram by its `_sum` and `_count`), so a run's analysis sees every RAN, core and probe metric, not only
   the named queries.
 - Analysis of a recorded run (`nador.analysis`), with operations that assume nothing about what its sections mean:
-  `shifts` finds where each series changes level, starts or stops, from the series itself; `summarize` gives a
+  `shifts` finds where each series changes level, starts or stops, from the series itself, and both ends
+  of a change that goes back (a delay for a while); `summarize` gives a
   series' statistics over any window (range, percentiles, spread, trend, gaps); `compare_windows` compares two
   windows the caller chooses; `timeline` and `around` put sections, UEs seen, lost or moved, bursts of error lines and
   shifts in time order. Each result carries its query, labels, values and samples, and the metric registry's meaning,
