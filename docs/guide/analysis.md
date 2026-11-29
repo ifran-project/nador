@@ -34,14 +34,22 @@ Each series is looked at on its own:
   only exists with traffic, and stops the other way round.
 
 Running totals (counters, and OAI's HARQ rounds and errors) are analysed by their increase per second. The CPU and
-memory of NADOR's own pods are left out unless `monitoring_namespace=None`. The largest shifts, by share of the
-query's scale, come first.
+memory of NADOR's own pods are left out unless `monitoring_namespace=None`.
+
+**Which shifts come first:** the ones that stand out most from how their series moves anyway.
+- **How much a shift stands out** (`noise`): its size in the series' noise, the larger of its sample-to-sample noise
+  and its spread around its own levels, and never less than 2% of the level. A CPU that keeps moving by half a core
+  stands out less than an RTT that sat still and then rose by 20 ms.
+- **5G and probe metrics first:** the registry's metrics come before the platform's (nodes, containers, Kubernetes,
+  Prometheus).
+- **One change, once:** the same metric changing in several series at about the same moment (an RTT's mean and its
+  percentiles, one series per PRB) comes once; its other series come after all the other shifts.
 
 Each shift is the evidence of one finding:
 - the series (`ue_dl_brate{pci="1",rnti="4601"}`), its query, unit and meaning;
 - when it happened (`offset`);
 - the medians before and after, with their sample counts;
-- the size, in noise (`noise`) and as a share of the query's scale (`share`).
+- the size, in the series' noise (`noise`, how shifts rank) and as a share of the query's scale (`share`).
 
 ## Any window: `summarize`
 

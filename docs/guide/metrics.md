@@ -34,8 +34,8 @@ Each metric entry gives:
 - **How sure the entry is:** where its description comes from (`evidence`), and whether a person checked it
   (`verified`).
 
-`describe` also takes a series name: `x_bucket`, `x_sum` and `x_count` give the histogram `x`, and a platform metric
-gives its family.
+`describe` also takes a series name: `x_bucket`, `x_sum` and `x_count` give the histogram `x`, `x_created` (added by
+a Python exporter) gives its counter or histogram, and a platform metric gives its family.
 
 ## Per-UE series
 
@@ -72,7 +72,11 @@ good (`better`) is a judgment, not read from code.
 `caveats` say where a metric is wrong, empty or easy to misread. For example:
 - `mac_throughput` stays empty with OAI 2026.w42 to 2026.w47, which print no per-LCID byte counts;
 - OAI's HARQ rounds, errors and DTX counts are running totals since the UE connected, read with `increase()`;
-- with several cells in one OAI pod, its L1 metrics are not per cell.
+- with several cells in one OAI pod, its L1 metrics are not per cell;
+- OAI's CQI, RI, PMI and SINR appear only once the UE sends CSI or SINR reports, and Open5GS's failure counters only
+  after a first failure: a missing metric is not always a fault;
+- Open5GS 2.8.0 compiles out its N3 packet and per-QoS volume counters (`fivegs_ep_n3_gtp_*`): read NADOR's
+  `gtp_throughput_*` instead.
 
 A query that returns nothing says why in its `problems`. `registry.unverified()` lists what no one has checked,
 such as the named queries.

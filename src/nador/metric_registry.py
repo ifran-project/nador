@@ -89,14 +89,20 @@ class MetricRegistry(StrictBaseModel):
     def describe(self, name: str) -> Metric | Family | None:
         """The entry of a metric or series name: itself, its histogram or summary, or its family; None if unknown.
 
-        ``x_bucket``, ``x_sum`` and ``x_count`` are the series of the histogram or summary ``x``; a name the registry
-        does not list one by one is described by the longest family prefix it starts with.
+        ``x_bucket``, ``x_sum`` and ``x_count`` are the series of the histogram or summary ``x``, and ``x_created``
+        (the time a Python exporter created the counter ``x_total`` or the histogram ``x``) is described by it; a name
+        the registry does not list one by one is described by the longest family prefix it starts with.
         """
         if name in self.metrics:
             return self.metrics[name]
         base = SERIES_SUFFIX.sub("", name)
         if base in self.metrics and self.metrics[base].type in ("histogram", "summary"):
             return self.metrics[base]
+        if name.endswith("_created"):
+            created = name.removesuffix("_created")
+            for candidate in (f"{created}_total", created):
+                if candidate in self.metrics and self.metrics[candidate].type != "gauge":
+                    return self.metrics[candidate]
         matching = [family for family in self.families if name.startswith(family.prefix)]
         return max(matching, key=lambda family: len(family.prefix), default=None)
 

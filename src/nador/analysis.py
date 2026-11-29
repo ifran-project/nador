@@ -23,6 +23,7 @@ example::
 """
 
 import csv
+import itertools
 import json
 import math
 import re
@@ -33,7 +34,7 @@ from functools import cache
 from pathlib import Path
 from typing import Literal
 
-from nador.metric_registry import Metric, MetricRegistry, load_registry
+from nador.metric_registry import SERIES_SUFFIX, Metric, MetricRegistry, load_registry
 
 csv.field_size_limit(10_000_000)  # one metric_json cell can be long
 
@@ -51,6 +52,8 @@ MIN_SCALE = 0.02  # and this share of its query's scale (95th percentile of the 
 MIN_SEGMENT = 3  # samples on each side of a shift
 MAX_SHIFTS = 5  # shifts kept per series, the largest
 GAP = 3.0  # an interval longer than this many times the series' usual interval is a gap
+MIN_LEVEL = 0.02  # a shift's noise is never below this share of its level: a series exact to the unit has some
+SAME_MOMENT = 3.0  # seconds within which shifts of the same metric are one change seen in several series
 ERROR_LINE = re.compile(  # an error word, not a count of errors such as OAI's "dlsch_errors 0" or "CCE fail 0"
     r"\b(error|err|fail(ed|ure)?|fatal|critical|exception|panic|refused|timeout|timed out)\b(?!\s*[:=]?\s*\d)",
     re.IGNORECASE,
@@ -130,8 +133,13 @@ class Shift:
     after: float | None = field(metadata={"doc": "median of the samples after; None when it stops"})
     samples_before: int
     samples_after: int
-    noise: float | None = field(metadata={"doc": "the change in sample-to-sample noise of the series"})
-    share: float = field(metadata={"doc": "the change as a share of the query's scale: how shifts rank"})
+    noise: float | None = field(
+        metadata={
+            "doc": "the change in the series' noise (from sample to sample, or around its levels, the larger): how "
+            "much it stands out of how the series moves anyway, which is how shifts rank"
+        }
+    )
+    share: float = field(metadata={"doc": "the change as a share of the query's scale"})
 
 
 @dataclass(frozen=True)
@@ -223,7 +231,13 @@ def shifts(
     ``MIN_SCALE`` of its query's scale, so a series near zero for the whole query does not count. Each part is split
     again, up to ``MAX_SHIFTS`` per series. A series starts or stops when its first or last sample is far from the
     run's start or end. Running totals are analysed by their increase per second. The CPU and memory of NADOR's own
-    pods (``monitoring_namespace``) are left out; ``None`` keeps them. Largest first, by share of the query's scale.
+    pods (``monitoring_namespace``) are left out; ``None`` keeps them.
+
+    Ranked by how much each shift stands out (``noise``): of the series' noise from sample to sample, of its spread
+    around its own levels (a series that moves all the time stands out less), never less than ``MIN_LEVEL`` of its
+    level. The 5G and probe metrics the registry lists come before the platform's (nodes, containers, Kubernetes,
+    Prometheus), and one change seen in several series of the same metric within ``SAME_MOMENT`` (its mean and its
+    percentiles, one series per PRB) comes once, its other series after all the others.
     """
     run = _run(run)
     registry = registry or load_registry()
@@ -238,7 +252,47 @@ def shifts(
         if len(timed) < 2 * MIN_SEGMENT:
             continue
         found += _series_shifts(run, about, timed, scales[_scale_key(series)], whole)
-    return sorted(found, key=lambda shift: (-shift.share, -(abs(shift.noise) if shift.noise else 0.0)))
+    return _ranked(found, registry)
+
+
+def _ranked(found: list[Shift], registry: MetricRegistry) -> list[Shift]:
+    """5G and probe metrics first, level shifts before starts and stops, the shift that stands out most first; the
+    shifts of a metric already listed at about the same moment last.
+    """  # noqa: D205
+    order = sorted(
+        found,
+        key=lambda s: (_platform(s.about, registry), s.kind != "shift", -abs(s.noise or 0.0), -s.share),
+    )
+    first: list[Shift] = []
+    repeated: list[Shift] = []
+    listed: dict[tuple[str, ...], list[float]] = {}
+    for shift in order:
+        times = listed.setdefault(_metric_of(shift.about, registry), [])
+        (repeated if any(abs(shift.offset - t) <= SAME_MOMENT for t in times) else first).append(shift)
+        times.append(shift.offset)
+    return first + repeated
+
+
+def _platform(about: About, registry: MetricRegistry) -> bool:
+    """Whether a series is the platform's (a family of the registry), not a 5G or probe metric; a query the registry
+    does not know is the caller's own, and counts as 5G.
+    """  # noqa: D205
+    name = about.series.split("{", 1)[0]
+    if name:
+        return not isinstance(registry.describe(name), Metric)
+    query = registry.queries.get(about.query_name)
+    return query is not None and not any(isinstance(registry.describe(read), Metric) for read in query.reads)
+
+
+def _metric_of(about: About, registry: MetricRegistry) -> tuple[str, ...]:
+    """What a series measures: its metric, or the metrics its named query reads (histograms by their name)."""
+    name = about.series.split("{", 1)[0]
+    if name:
+        return (SERIES_SUFFIX.sub("", name),)
+    query = registry.queries.get(about.query_name)
+    if query is None:
+        return (about.query_name,)
+    return tuple(sorted({SERIES_SUFFIX.sub("", read) for read in query.reads}))
 
 
 def compare_windows(
@@ -534,14 +588,16 @@ def _series_shifts(
     """A series' level shifts (binary segmentation), and whether it starts late or stops early in the run."""
     values = [value for _, value in timed]
     sigma = _noise(values)
-    floor = max(sigma, 0.01 * scale, 1e-12)  # the noise a shift is measured in: never below 1 % of the query's scale
     points = _split_points(values, sigma, scale)
     found = []
     bounds = [0, *points, len(values)]
+    # the noise a shift is measured in: never below 1 % of the query's scale nor MIN_LEVEL of the shift's level
+    moving = max(sigma, _spread(values, bounds), 0.01 * scale, 1e-12)
     for i, point in enumerate(points):
         before = statistics.median(values[bounds[i] : point])
         after = statistics.median(values[point : bounds[i + 2]])
         change = after - before
+        floor = max(moving, MIN_LEVEL * max(abs(before), abs(after)))
         found.append(
             Shift(
                 about=about, kind="shift", time=timed[point][0], offset=round(timed[point][0] - run.origin, 1),
@@ -566,26 +622,76 @@ def _series_shifts(
     return found
 
 
+def _spread(values: list[float], bounds: list[int]) -> float:
+    """How much a series moves around its levels between its shifts, as a standard deviation would say for noise.
+
+    The mean absolute deviation, not its median: a series that keeps moving between more levels than the shifts kept
+    is spread around them for many of its samples, even when exact for most.
+    """
+    deviations = []
+    for lo, hi in itertools.pairwise(bounds):
+        level = statistics.median(values[lo:hi])
+        deviations += [abs(value - level) for value in values[lo:hi]]
+    return math.sqrt(math.pi / 2) * statistics.fmean(deviations) if deviations else 0.0
+
+
 def _split_points(values: list[float], sigma: float, scale: float) -> list[int]:
-    """Where a series changes level: binary segmentation, each split confirmed by the medians of its two sides."""
+    """Where a series changes level: binary segmentation, each split confirmed by the medians of its two sides.
+
+    A split the medians do not confirm, though its means differ clearly, is still searched on both sides, then tried
+    again between the shifts found around it: a change that goes back (up for a while, then down) has medians alike
+    on either side of its start over the whole series, and is found only once its end splits it off.
+    """
     points: list[int] = []
+    doubtful: list[int] = []
     segments = [(0, len(values))]
+    explore = SHIFT * max(sigma, MIN_SCALE * scale)  # a split this clear in its means is searched further
     while segments and len(points) < MAX_SHIFTS:
         lo, hi = segments.pop()
-        split = _best_split(values, lo, hi)
-        if split is None:
+        found = _best_split(values, lo, hi)
+        if found is None:
             continue
-        left, right = statistics.median(values[lo:split]), statistics.median(values[split:hi])
-        change = abs(right - left)
-        if change < SHIFT * sigma or change < MIN_RELATIVE * max(abs(left), abs(right)) or change < MIN_SCALE * scale:
+        split, score = found
+        if _confirmed(values, (lo, split, hi), sigma, scale):
+            points.append(split)
+        elif score > explore:
+            doubtful.append(split)
+        else:
             continue
-        points.append(split)
         segments += [(lo, split), (split, hi)]
+    retried = True
+    while retried and doubtful and len(points) < MAX_SHIFTS:
+        retried = False
+        for split in list(doubtful):
+            lo = max((p for p in points if p < split), default=0)
+            hi = min((p for p in points if p > split), default=len(values))
+            if split in points or (
+                split - lo >= MIN_SEGMENT and hi - split >= MIN_SEGMENT
+                and _confirmed(values, (lo, split, hi), sigma, scale)
+            ):  # fmt: skip
+                doubtful.remove(split)
+                if split not in points:
+                    points.append(split)
+                    retried = True
     return sorted(points)
 
 
-def _best_split(values: list[float], lo: int, hi: int) -> int | None:
-    """The split of values[lo:hi] that best separates two means (CUSUM statistic), each side ``MIN_SEGMENT`` long."""
+def _confirmed(values: list[float], sides: tuple[int, int, int], sigma: float, scale: float) -> bool:
+    """Whether the medians of values[lo:split] and values[split:hi] (``sides``) differ by a shift: in noise, in share
+    of the value and in share of the scale.
+    """  # noqa: D205
+    lo, split, hi = sides
+    left, right = statistics.median(values[lo:split]), statistics.median(values[split:hi])
+    change = abs(right - left)
+    return not (
+        change < SHIFT * sigma or change < MIN_RELATIVE * max(abs(left), abs(right)) or change < MIN_SCALE * scale
+    )
+
+
+def _best_split(values: list[float], lo: int, hi: int) -> tuple[int, float] | None:
+    """The split of values[lo:hi] that best separates two means (CUSUM statistic), each side ``MIN_SEGMENT`` long,
+    with its score: the difference of the means, weighted by the sides' lengths.
+    """  # noqa: D205
     if hi - lo < 2 * MIN_SEGMENT:
         return None
     total = sum(values[lo:hi])
@@ -599,7 +705,7 @@ def _best_split(values: list[float], lo: int, hi: int) -> int | None:
         score = abs(running / left - (total - running) / (n - left)) * math.sqrt(left * (n - left) / n)
         if score > best_score:
             best, best_score = k + 1, score
-    return best
+    return None if best is None else (best, best_score)
 
 
 def _number(value: float | None) -> str:
