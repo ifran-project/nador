@@ -222,3 +222,40 @@ def test_a_change_that_goes_back_is_found_where_it_starts_and_where_it_ends(tmp_
     delayed = steady(0, 42, 10.0, 0.5) + steady(42, 72, 30.0, 0.5) + steady(72, 110, 10.0, 0.5)
     run = load_run(recorded(tmp_path, [("traffic", 0, 110)], [(*RTT, {"probe_role": "upf"}, delayed)]))
     assert sorted((s.offset, s.before, s.after) for s in shifts(run)) == [(42.0, 10.0, 30.0), (72.0, 30.0, 10.0)]
+
+
+P95 = ("direct_p95_ms_5s", "histogram_quantile(0.95, sum by (le) (rate(gtp_teid_latency_observed_ns_bucket[5s])))")
+CPU = ("container_cpu_cores", "sum(rate(container_cpu_usage_seconds_total[5s]))")
+GOODPUT = ("oai_mac_dl_goodput_mbps", "oai_gnb_mac_dl_goodput_mbps")
+
+
+def step(at, before, after, end=60, noise=0.5):
+    return steady(0, at, before, noise) + steady(at, end, after, noise)
+
+
+def ranked(tmp_path, series):
+    return [(s.about.query_name, s.offset) for s in shifts(load_run(recorded(tmp_path, [("run", 0, 60)], series)))]
+
+
+def test_a_change_in_a_steady_series_ranks_before_the_steps_of_one_that_moves_all_the_time(tmp_path):
+    jumpy = [(t, 40.0 + 40 * ((t // 6) % 2)) for t in range(60)]  # 40 or 80 Mb/s, every 6 s
+    order = ranked(tmp_path, [(*GOODPUT, {"rnti": "7375"}, jumpy), (*RTT, {"probe_role": "upf"}, step(30, 10, 16))])
+    assert order[0] == ("direct_mean_ms_5s", 30.0)
+
+
+def test_the_platform_s_metrics_come_after_the_5g_and_probe_ones(tmp_path):
+    cpu = (*CPU, {"namespace": "oai-ran", "pod": "gnb-0", "container": "gnb"}, step(20, 0.5, 1.5, noise=0.01))
+    order = ranked(tmp_path, [cpu, (*RTT, {"probe_role": "upf"}, step(40, 10, 16))])
+    assert order == [("direct_mean_ms_5s", 40.0), ("container_cpu_cores", 20.0)]
+
+
+def test_one_change_seen_in_several_series_of_a_metric_comes_once_before_the_next_change(tmp_path):
+    order = ranked(
+        tmp_path,
+        [
+            (*RTT, {"probe_role": "upf"}, step(30, 10, 30)),
+            (*P95, {"probe_role": "upf"}, step(31, 20, 60)),  # the same RTT, its 95th percentile
+            (*GOODPUT, {"rnti": "7375"}, step(45, 40, 30)),
+        ],
+    )
+    assert [query for query, _ in order] == ["direct_p95_ms_5s", "oai_mac_dl_goodput_mbps", "direct_mean_ms_5s"]
