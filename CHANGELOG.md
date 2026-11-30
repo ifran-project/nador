@@ -8,6 +8,12 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 
 ## [Unreleased]
 
+### Fixed
+- `configure_ran_monitoring` with `ran_kpis` gives OAI gNBs, CUs and DUs NADOR's OAI charts, whose metrics-parser
+  sidecar exports their KPIs, as it already did for `csi`. Before, only notebooks that set the charts by hand had OAI
+  KPIs: a RAN deployed otherwise, such as by an agent through IFRAN's MCP server, had none. A chart of your own is
+  kept, and an OAI RAN already deployed without NADOR's charts is refused, since it must be deployed again.
+
 ## [1.2.0] - 2026-11-28
 
 ### Fixed
