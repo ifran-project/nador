@@ -8,15 +8,13 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
 ### Fixed
 - `configure_ran_monitoring` with `ran_kpis` gives OAI gNBs, CUs and DUs NADOR's OAI charts, whose metrics-parser
   sidecar exports their KPIs, as it already did for `csi`. Before, only notebooks that set the charts by hand had OAI
   KPIs: a RAN deployed otherwise, such as by an agent through IFRAN's MCP server, had none. A chart of your own is
   kept, and an OAI RAN already deployed without NADOR's charts is refused, since it must be deployed again.
-
-## [1.2.0] - 2026-11-28
-
-### Fixed
 - The OAI metrics parser image reads OAI 2026.w42's stats files correctly (nador-images#15): the downlink and uplink
   CCE failures apart (`oai_gnb_mac_dl_cce_fail`, `oai_gnb_mac_ul_cce_fail`), each PRB's I0 at its own index,
   negative values (PRACH I0, ULSCH power, power headroom), any number of HARQ rounds (`oai_gnb_mac_dlsch_rounds` and
