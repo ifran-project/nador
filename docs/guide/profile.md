@@ -96,8 +96,9 @@ Notes:
 - **Host probes that share a row run in one probe**, so they start and stop together.
   `attributed_drops` and `tcp_flows` only collect when deployed running.
 - **`ran_kpis` and `csi` change the RAN**: call `nador.configure_ran_monitoring(ran, config)` before `ran.deploy()`.
-  It makes an OCUDU gNB publish its metrics (`ran_kpis`) and sets up the CSI logger (`csi`); with both off it
-  changes nothing. It also refuses OCUDU log settings that would hide what NADOR reads from the RAN's logs
+  For `ran_kpis`, it gives OAI components NADOR's OAI charts, whose metrics-parser sidecar exports their KPIs (a
+  chart of your own is kept), and makes an OCUDU gNB publish its metrics; for `csi`, it sets up the CSI logger. With
+  both off it changes nothing. It also refuses OCUDU log settings that would hide what NADOR reads from the RAN's logs
   (see [Logs](logs.md)). The CSI logger is part of the gNB image, so turning it on or off means deploying the RAN
   again. A run collects it with
   `ExperimentRun(..., collect_csi=True)` (see [CSI](csi.md)).

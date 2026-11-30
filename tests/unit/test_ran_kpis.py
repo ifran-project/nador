@@ -1,5 +1,7 @@
 """RAN KPIs: turning on OCUDU's native metrics stream, and finding every OCUDU component to read it from."""
 
+from pathlib import Path
+
 import pytest
 from support import manager, network, options, profile
 
@@ -39,13 +41,37 @@ def test_a_layer_turned_off_by_the_user_stays_off():
     assert gnb.advanced_config.metrics["layers"]["enable_ru"] is False
 
 
-def test_nothing_changes_without_ran_kpis_or_for_oai():
-    for net, config in ((network(ran="ocudu"), profile()), (network(ran="oai"), KPIS)):
+def test_nothing_changes_without_ran_kpis():
+    for net in (network(ran="ocudu"), network(ran="oai")):
         managed = ran(net)
         gnb = managed.deployment_model.ran.components["gnb"]
-        before = gnb.advanced_config.model_dump()
-        configure_ran_kpis(managed, validate_deployment(config))
-        assert gnb.advanced_config.model_dump() == before
+        before = gnb.model_dump()
+        configure_ran_kpis(managed, validate_deployment(profile()))
+        assert gnb.model_dump() == before
+
+
+def test_oai_components_get_nador_s_charts_with_the_metrics_parser():
+    managed = ran(network(ran="oai", layout="cu-du"))
+    configure_ran_kpis(managed, validate_deployment(KPIS))
+    for name, component in managed.deployment_model.ran.components.items():
+        assert component.custom_chart_path.endswith(f"assets/ran/oai/oai-{component.type}"), name
+        assert [Path(f).name for f in component.custom_rendered_files] == ["values.yaml.j2", "config.yaml.j2"]
+        assert Path(component.custom_chart_path).is_dir()
+
+
+def test_an_oai_chart_of_the_user_s_own_is_kept():
+    managed = ran(network(ran="oai"))
+    gnb = managed.deployment_model.ran.components["gnb"]
+    gnb.custom_chart_path = "/charts/my-oai-gnb"
+    configure_ran_kpis(managed, validate_deployment(KPIS))
+    assert gnb.custom_chart_path == "/charts/my-oai-gnb"
+
+
+def test_an_oai_ran_deployed_without_nador_s_charts_must_be_deployed_again():
+    managed = ran(network(ran="oai"))
+    managed.deployment_model.ran.components["gnb"].is_installed = True
+    with pytest.raises(ValueError, match="gnb: configure RAN KPIs before deploying the RAN"):
+        configure_ran_kpis(managed, validate_deployment(KPIS))
 
 
 def test_a_deployed_ran_must_be_configured_before_it_was_deployed():
