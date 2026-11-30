@@ -11,6 +11,7 @@ from metamodel_3gpp.models.ran import RANComponentType
 
 from nador.csi.live import CsiLiveView
 from nador.csi.storage import prepare_csi_storage
+from nador.ran_kpis import use_oai_charts
 
 # OAI gNB repository -> CSI logger image built from the same OAI tag: upstream default images, and the r2labuser
 # images built by the R2Lab OAI CI (same OAI tag with the R2Lab patches) with and without CSI logger.
@@ -34,8 +35,6 @@ OCUDU_OUTPUT_DIR = "/mnt/csi"
 CSI_COMPONENT_TYPES = {"oai": ("gnb", "du"), "ocudu": ("gnb", "du")}
 
 __all__ = ["CsiLiveView", "configure_csi", "prepare_csi_storage"]
-
-OAI_CHARTS = files("nador") / "assets" / "ran" / "oai"
 
 
 def configure_csi(ran: RANManagement, config) -> None:
@@ -75,9 +74,8 @@ def configure_csi(ran: RANManagement, config) -> None:
             # CSI_ENABLED switches the OCUDU logger on; CSI_SRS_PERIOD_MS is read by the rendered configuration.
             csi_env |= {"CSI_ENABLED": "1", "CSI_SRS_PERIOD_MS": f"{csi.srs_period_ms:g}"}
             component.custom_rendered_files = _ocudu_rendered_files()
-        elif not component.custom_chart_path:
-            component.custom_chart_path = str(OAI_CHARTS / f"oai-{component.type}")
-            component.custom_rendered_files = [str(OAI_CHARTS / "values.yaml.j2"), str(OAI_CHARTS / "config.yaml.j2")]
+        else:
+            use_oai_charts(component)
         component.extra_env_vars = (component.extra_env_vars or {}) | csi_env | csi.logger_env()
     _select_csi_images(ran)
 

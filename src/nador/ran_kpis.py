@@ -1,6 +1,12 @@
 """Configure and resolve implementation-native RAN telemetry."""
 
+from importlib.resources import files
+
 from ifran.utils.k8s import build_k8s_safe
+
+# NADOR's OAI charts: IFRAN's, with the metrics-parser sidecar that turns the gNB's stats files into Prometheus metrics
+OAI_CHARTS = files("nador") / "assets" / "ran" / "oai"
+OAI_CHART_TYPES = ("gnb", "cu", "cu_cp", "cu_up", "du")
 
 OCUDU_LAYERS = {
     "gnb": ("app_usage", "e1ap", "pdcp", "sched", "rlc", "mac", "executor", "du_low", "ru"),
@@ -11,15 +17,31 @@ OCUDU_LAYERS = {
 }
 
 
-def configure_ran_kpis(ran, config) -> None:
-    """Enable OCUDU's native JSON stream before ``ran.deploy()`` (called by ``configure_ran_monitoring``).
+def use_oai_charts(component) -> bool:
+    """Point an OAI gNB, CU, CU-CP, CU-UP or DU without a chart of its own at NADOR's OAI charts; whether it changed."""
+    oai = str(component.implementation) == "oai" and str(component.type) in OAI_CHART_TYPES
+    if not oai or component.custom_chart_path:
+        return False
+    component.custom_chart_path = str(OAI_CHARTS / f"oai-{component.type}")
+    component.custom_rendered_files = [str(OAI_CHARTS / "values.yaml.j2"), str(OAI_CHARTS / "config.yaml.j2")]
+    return True
 
-    Existing OAI parser configuration is left unchanged. This only updates the
-    supplied manager's configuration; it does not contact or restart a cluster.
+
+def configure_ran_kpis(ran, config) -> None:
+    """Prepare the RAN's KPIs before ``ran.deploy()`` (called by ``configure_ran_monitoring``).
+
+    An OAI component without a chart of its own gets NADOR's OAI charts, whose metrics-parser sidecar exports its KPIs
+    (a chart of its own is left as it is); an OCUDU component gets its native JSON stream turned on. This only updates
+    the supplied manager's configuration; it does not contact or restart a cluster.
     """
     if not config.metrics.ran_kpis:
         return
     for name, component in ran.deployment_model.ran.components.items():
+        if str(component.implementation) == "oai":
+            if component.is_installed and not component.custom_chart_path:
+                raise ValueError(f"{name}: configure RAN KPIs before deploying the RAN (NADOR's OAI charts)")
+            use_oai_charts(component)
+            continue
         if str(component.implementation) != "ocudu":
             continue
         advanced = component.advanced_config
