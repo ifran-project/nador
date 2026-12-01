@@ -1,5 +1,6 @@
 """The built-in collectors of an experiment run: metrics from Prometheus and logs from Loki."""
 
+import gzip
 import json
 from contextlib import asynccontextmanager
 
@@ -43,7 +44,8 @@ async def test_metrics_and_logs_are_saved_with_the_run(tmp_path, http, queries):
     run_dir = tmp_path / "run"
     await experiment(run_dir, prometheus_url=http.url, queries_file=queries, loki_url=http.url)
     assert metadata(run_dir)["collection_errors"] == []
-    assert (run_dir / "prometheus_timeseries.csv").read_text().count("\n") == 2
+    with gzip.open(run_dir / "prometheus_timeseries.csv.gz", "rt") as f:
+        assert f.read().count("\n") == 2
     assert (run_dir / "by_window" / "split_summary.json").exists()
     assert json.loads((run_dir / "logs" / "loki.jsonl").read_text())["line"] == "gnb started"
 
