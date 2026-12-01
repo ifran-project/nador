@@ -102,7 +102,7 @@ async def _open(stack: AsyncExitStack, url: str | None, connection, run: "Experi
 
 
 class PrometheusExport(Collector):
-    """Export query ranges to prometheus_timeseries.csv, then split the samples by timeline window."""
+    """Export query ranges to prometheus_timeseries.csv.gz, then split the samples by timeline window."""
 
     label = "prometheus"
 

@@ -1,4 +1,4 @@
-"""Export Prometheus query ranges to one CSV, then split the samples by timeline window."""
+"""Export Prometheus query ranges to one compressed CSV, then split the samples by timeline window."""
 
 from __future__ import annotations
 
@@ -18,6 +18,9 @@ from .timeline import safe_name
 logger = logging.getLogger(__name__)
 
 DEFAULT_QUERIES_FILE = Path(__file__).resolve().parents[1] / "assets" / "queries.json"
+TIMESERIES_FILE = "prometheus_timeseries.csv.gz"
+# runs recorded before the export was compressed
+UNCOMPRESSED_TIMESERIES_FILE = "prometheus_timeseries.csv"
 
 COMMON_LABELS = [
     "__name__",
@@ -47,6 +50,19 @@ COMMON_LABELS = [
 def clean_query(query: str) -> str:
     """Collapse whitespace so queries are stored on one line."""
     return " ".join(query.strip().split())
+
+
+def timeseries_path(directory: Path) -> Path:
+    """The run's samples: the compressed CSV, or the uncompressed one of a run recorded before."""
+    compressed = directory / TIMESERIES_FILE
+    return compressed if compressed.exists() else directory / UNCOMPRESSED_TIMESERIES_FILE
+
+
+def open_timeseries(path: Path):
+    """Open a samples CSV for reading as text, compressed or not."""
+    if path.suffix == ".gz":
+        return gzip.open(path, "rt", newline="", encoding="utf-8")
+    return path.open(newline="", encoding="utf-8")
 
 
 def http_json(url: str, params: dict[str, object] | None = None, timeout: int = 30) -> dict:
@@ -109,10 +125,12 @@ def several_cells(prometheus_url: str, start: float, end: float, step: str) -> l
 def write_rows(
     writer: csv.DictWriter,
     query_name: str,
-    query: str,
     result: dict,
 ) -> int:
-    """Write one CSV row per sample of a range-query result; return the row count."""
+    """Write one CSV row per sample of a range-query result; return the row count.
+
+    The query's PromQL text is not repeated on every row: it is written once, in prometheus_export_summary.json.
+    """
     count = 0
     for series in result.get("data", {}).get("result", []):
         metric = series.get("metric", {})
@@ -120,7 +138,6 @@ def write_rows(
         for timestamp, value in series.get("values", []):
             row = {
                 "query_name": query_name,
-                "query": clean_query(query),
                 "timestamp": timestamp,
                 "value": value,
                 "metric_json": json.dumps(metric, sort_keys=True),
@@ -134,8 +151,12 @@ def write_rows(
 def export_ranges(
     directory: Path, *, url: str, start: float, end: float, step: str, queries: list[dict[str, str]]
 ) -> dict:
-    """Write samples and return the same per-query summary saved on disk."""
-    out_path = directory / "prometheus_timeseries.csv"
+    """Write samples and return the same per-query summary saved on disk.
+
+    The CSV is gzip-compressed: each row repeats its series' labels (``metric_json``), which compress about 100
+    times, while the file stays a CSV that ``zcat`` and pandas read as it is.
+    """
+    out_path = directory / TIMESERIES_FILE
     if end <= start:
         raise ValueError("Prometheus range end must be greater than its start")
     summary = {
@@ -147,8 +168,8 @@ def export_ranges(
         "created_at": time.time(),
     }
 
-    fields = ["query_name", "query", "timestamp", "value", "metric_json", *COMMON_LABELS]
-    with out_path.open("w", newline="", encoding="utf-8") as fp:
+    fields = ["query_name", "timestamp", "value", "metric_json", *COMMON_LABELS]
+    with gzip.open(out_path, "wt", newline="", encoding="utf-8", compresslevel=6) as fp:
         writer = csv.DictWriter(fp, fieldnames=fields)
         writer.writeheader()
 
@@ -161,7 +182,7 @@ def export_ranges(
                 if payload.get("status") != "success":
                     query_summary["error"] = json.dumps(payload)[:500]
                 else:
-                    query_summary["rows"] = write_rows(writer, name, query, payload)
+                    query_summary["rows"] = write_rows(writer, name, payload)
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
                 query_summary["error"] = str(exc)
                 logger.warning("Prometheus query %r failed: %s", name, exc)
@@ -197,7 +218,7 @@ def to_float(value, default: float = 0.0) -> float:
 
 def split_windows(directory: Path) -> None:
     """Write one compressed CSV and metadata file per recorded experiment window."""
-    full_csv = directory / "prometheus_timeseries.csv"
+    full_csv = timeseries_path(directory)
     timeline_json = directory / "timeline_summary.json"
     out_dir = directory / "by_window"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -220,7 +241,7 @@ def split_windows(directory: Path) -> None:
 
     writers = []
     summary_windows = []
-    with full_csv.open(newline="", encoding="utf-8") as source_fp, ExitStack() as output_files:
+    with open_timeseries(full_csv) as source_fp, ExitStack() as output_files:
         reader = csv.DictReader(source_fp)
         if not reader.fieldnames:
             logger.warning("Empty Prometheus CSV: %s", full_csv)

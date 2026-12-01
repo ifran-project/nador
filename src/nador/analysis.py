@@ -23,6 +23,7 @@ example::
 """
 
 import csv
+import gzip
 import itertools
 import json
 import math
@@ -198,7 +199,7 @@ class Run:
 
 
 def load_run(directory: str | Path) -> Run:
-    """Read a run's sections (timeline_events.jsonl) and series (prometheus_timeseries.csv)."""
+    """Read a run's sections (timeline_events.jsonl) and series (prometheus_timeseries.csv.gz)."""
     directory = Path(directory)
     return Run(directory=directory, sections=_sections(directory), series=_series(directory))
 
@@ -386,12 +387,26 @@ def _sections(directory: Path) -> list[Window]:
     return sorted(sections, key=lambda section: section.start)
 
 
+def _queries(directory: Path) -> dict[str, str]:
+    """Each query's PromQL text by name, from prometheus_export_summary.json ({} if it is missing or unreadable)."""
+    try:
+        summary = json.loads((directory / "prometheus_export_summary.json").read_text(encoding="utf-8"))
+        return {str(item["name"]): str(item.get("query", "")) for item in summary.get("queries", [])}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
 def _series(directory: Path) -> list[Series]:
-    path = directory / "prometheus_timeseries.csv"
+    # the export is compressed; runs recorded before have an uncompressed CSV
+    path = directory / "prometheus_timeseries.csv.gz"
+    if not path.is_file():
+        path = directory / "prometheus_timeseries.csv"
     if not path.is_file():
         return []
+    queries = _queries(directory)
     found: dict[tuple[str, str], Series] = {}
-    with path.open(encoding="utf-8", newline="") as f:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             value = _float(row.get("value"))
             time = _float(row.get("timestamp"))
@@ -404,7 +419,9 @@ def _series(directory: Path) -> list[Series]:
             }
             key = (row["query_name"], json.dumps(labels, sort_keys=True))
             if key not in found:
-                found[key] = Series(row["query_name"], row.get("query", ""), labels)
+                # runs recorded before the text moved to the summary repeat it on every row
+                query = row.get("query") or queries.get(row["query_name"], "")
+                found[key] = Series(row["query_name"], query, labels)
             found[key].samples.append((time, value))
     for series in found.values():
         series.samples.sort()
