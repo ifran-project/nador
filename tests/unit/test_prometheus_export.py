@@ -20,7 +20,7 @@ QUERIES = [{"name": "rtt", "query": "rate(rtt[5s])"}, {"name": "load", "query": 
 
 
 def rows(directory):
-    with (directory / "prometheus_timeseries.csv").open() as f:
+    with gzip.open(directory / "prometheus_timeseries.csv.gz", "rt") as f:
         return list(csv.DictReader(f))
 
 
@@ -36,6 +36,10 @@ def test_each_sample_becomes_a_row_with_its_labels(tmp_path, http):
         ("20", "2.5", "001010000000001"),
     ]
     assert json.loads((tmp_path / "prometheus_export_summary.json").read_text())["step"] == "5s"
+    # the query text is in the summary only, not repeated on every sample
+    assert "query" not in exported[0]
+    # compressed: no uncompressed CSV is written
+    assert not (tmp_path / "prometheus_timeseries.csv").exists()
 
 
 def test_the_range_and_step_are_sent_to_prometheus(tmp_path, http):
@@ -115,6 +119,15 @@ def test_samples_are_copied_into_every_window_they_fall_in(tmp_path, http):
     ping = next(w for w in summary["windows"] if w["name"] == "ping")
     with gzip.open(ping["prometheus_csv"], "rt") as f:
         assert [row["value"] for row in csv.DictReader(f)] == ["2"]
+
+
+def test_an_uncompressed_export_of_an_older_run_is_still_split(tmp_path):
+    rows = ["query_name,timestamp,value"] + [f"q,{t},1" for t in (5, 15, 50)]
+    (tmp_path / "prometheus_timeseries.csv").write_text("\n".join(rows) + "\n")
+    timeline(tmp_path, [("ping", 10, 20)])
+    split_windows(tmp_path)
+    summary = json.loads((tmp_path / "by_window" / "split_summary.json").read_text())
+    assert {w["name"]: w["rows"] for w in summary["windows"]} == {"exp": 3, "ping": 1}
 
 
 def test_splitting_without_an_export_records_why(tmp_path):

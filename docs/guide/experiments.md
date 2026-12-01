@@ -23,7 +23,7 @@ notebook cell marks it `cancelled` and still stops every collector.
 | --- | --- |
 | `experiment_metadata.json` | name, run id, time zone, status (`completed`, `failed`, `cancelled`), errors, warnings |
 | `timeline_events.jsonl`, `timeline_summary.*`, `timeline_recap.txt` | each section's start, end and status |
-| `prometheus_timeseries.csv`, `prometheus_export_summary.json` | every query of the queries file, at `step` resolution |
+| `prometheus_timeseries.csv.gz`, `prometheus_export_summary.json` | every query of the queries file, at `step` resolution: one row per sample (query name, time, value, labels) in a gzip-compressed CSV (`zcat`, or pandas `read_csv` as it is); each query's PromQL text once, in the summary |
 | `by_window/` | the same samples split per section |
 | `logs/` | Loki logs of the run's time span, when a `logs` metric is on |
 | `ue_context/` | UE, IP, slice and tunnels sampled during the run, when the UE mapper is deployed |

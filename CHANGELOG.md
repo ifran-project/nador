@@ -8,6 +8,16 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 
 ## [Unreleased]
 
+### Changed
+- `ExperimentRun` writes its samples to `prometheus_timeseries.csv.gz`, a gzip-compressed CSV, instead of
+  `prometheus_timeseries.csv`. Each row repeats its series' labels (`metric_json`), which compress about 100 times:
+  a 4-minute run with `record_registry_metrics` wrote 2.4 GB before. The file is still a CSV: `zcat` and pandas
+  `read_csv` read it as it is.
+- Each query's PromQL text is written once, in `prometheus_export_summary.json`, instead of on every sample (the
+  `query` column is gone, also from the CSVs under `by_window/`). With `record_registry_metrics` it was half of the
+  CSV, since a registry query names every metric of its group.
+- `load_run` and the split by window read both formats: runs recorded before keep working.
+
 ## [1.2.0] - 2026-11-28
 
 ### Fixed
