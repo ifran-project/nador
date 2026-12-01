@@ -1,6 +1,7 @@
 """Analysing a recorded run: what changed against the baseline, section by section, and what happened when."""
 
 import csv
+import gzip
 import json
 
 import pytest
@@ -259,3 +260,30 @@ def test_one_change_seen_in_several_series_of_a_metric_comes_once_before_the_nex
         ],
     )
     assert [query for query, _ in order] == ["direct_p95_ms_5s", "oai_mac_dl_goodput_mbps", "direct_mean_ms_5s"]
+
+
+def test_the_query_text_comes_from_the_export_summary(tmp_path):
+    """The export writes each query's text once, in prometheus_export_summary.json: load_run reads it there."""
+    run = recorded(tmp_path, [("run", 0, 60)], [("rtt", "rate(rtt[5s])", {"__name__": "rtt"}, [(10, 1.0)])])
+    path = tmp_path / "prometheus_timeseries.csv"
+    with path.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, [name for name in FIELDS if name != "query"])
+        writer.writeheader()
+        writer.writerows({key: value for key, value in row.items() if key != "query"} for row in rows)
+    (tmp_path / "prometheus_export_summary.json").write_text(
+        json.dumps({"queries": [{"name": "rtt", "query": "rate(rtt[5s])", "rows": 1}]})
+    )
+    (series,) = load_run(run).series
+    assert series.query == "rate(rtt[5s])"
+
+
+def test_a_compressed_export_is_read(tmp_path):
+    run = recorded(tmp_path, [("run", 0, 60)], [("rtt", "rate(rtt[5s])", {"__name__": "rtt"}, [(10, 1.0), (20, 2.0)])])
+    plain = tmp_path / "prometheus_timeseries.csv"
+    with gzip.open(tmp_path / "prometheus_timeseries.csv.gz", "wt", newline="") as f:
+        f.write(plain.read_text())
+    plain.unlink()
+    (series,) = load_run(run).series
+    assert [value for _, value in series.samples] == [1.0, 2.0]
