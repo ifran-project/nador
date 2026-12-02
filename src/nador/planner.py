@@ -198,7 +198,7 @@ def _rtt_values(monitoring: MonitoringDeployment, anchors: list[dict], *, scoped
     }
     if rtt and rtt.packet_pairing:
         values["pairer_image"] = monitoring.image("packet_pairer")
-    if rtt and monitoring.tuning.rtt_debug:
+    if rtt and rtt.debug:
         values["debug"] = True
     if controller and (monitoring.multi_anchor or len(at) < len(anchors)):
         values["targets"] = at

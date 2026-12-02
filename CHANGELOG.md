@@ -9,8 +9,9 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 ## [Unreleased]
 
 ### Added
-- `tuning: {rtt_debug: true}` makes the `rtt` probes export `gtp_teid_latency_debug_events_total` (each packet they
-  store, each ACK they match or miss) and log the same events, to diagnose them. Off by default.
+- `rtt` has a `debug` option: `true` makes its probes export `gtp_teid_latency_debug_events_total` (each packet they
+  store, each ACK they match or miss) and log the same events, to diagnose them. **Profiles that turn `rtt` on must
+  list it** (`debug: false` keeps today's behaviour).
 
 ### Changed
 - `ExperimentRun` writes its samples to `prometheus_timeseries.csv.gz`, a gzip-compressed CSV, instead of

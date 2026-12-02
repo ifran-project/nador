@@ -47,7 +47,7 @@ metrics:
     ue_mapper_coverage: false
     logs: true
   e2e:
-    rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, imsis: [], slices: []}
+    rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, debug: false, imsis: [], slices: []}
     n3_one_way: false
     user_plane_paths: false
   host:
@@ -74,7 +74,7 @@ metrics:
 | `core` | `upf_transit` | One-way latency through the UPF towards a test peer | `on_demand`, `peer`, `test_port` (required) |
 | `core` | `ue_mapper_coverage` | How many UEs the mapper resolved to IMSI, IP and tunnels | none |
 | `core` | `logs` | Logs of the core's pods (sniffers included), in Loki | none |
-| `e2e` | `rtt` | TCP round-trip time per UE and slice, on N3 | `on_demand`, `at` ([gnb, upf]), `packet_pairing` (false), `imsis`, `slices` ([] = all) |
+| `e2e` | `rtt` | TCP round-trip time per UE and slice, on N3 | `on_demand`, `at` ([gnb, upf]), `packet_pairing` (false), `debug` (false), `imsis`, `slices` ([] = all) |
 | `e2e` | `n3_one_way` | One-way gNB-UPF latency on N3 | `on_demand`, `log_samples` (false) |
 | `e2e` | `user_plane_paths` | Packet counters per user-plane path on gNBs and UPFs | `on_demand`, `port` (9403), `interval_seconds` (5) |
 | `host` | `node_metrics` | Node CPU, memory, disk and network (node exporter) | none |
@@ -90,7 +90,11 @@ Notes:
 - **`rtt` needs traffic to measure**: it times TCP data against its ACK (iperf, HTTP, SSH) and a
   ping request against its reply; samples carry `kind="tcp_ack"` or `kind="icmp_echo"`. `at`
   chooses the measuring points; `packet_pairing` matches the same packet at both to split the
-  latency into segments, so it needs `at: [gnb, upf]` and `on_demand: false`.
+  latency into segments, so it needs `at: [gnb, upf]` and `on_demand: false`. `debug: true` counts
+  each packet the probes store and each ACK they match or miss
+  (`gtp_teid_latency_debug_events_total`) and logs them: a log line per TCP packet, so use it to
+  diagnose the probes, not in an experiment. Without it, `gtp_tcp_data_observed_total`,
+  `gtp_tcp_ack_no_match_total` and `gtp_tcp_pending_evicted_total` already tell what they miss.
 - **`on_demand: true`** deploys a probe stopped; start it later with `monitoring.start(...)`
   (see [Controlling probes](probes.md)).
 - **Host probes that share a row run in one probe**, so they start and stop together.
@@ -176,12 +180,7 @@ core network functions export none: leave `metrics_port` out of their targets, o
 
 `probe_interval_seconds` (5), `probe_timeout_seconds` (2), `probe_capture_limit` (8),
 `packet_run_id` ("experiment"), `packet_state_limit` (4096), `packet_ttl_seconds` (30),
-`sniffer_pending_timeout_seconds` (30), `one_way_sample` (16), `rtt_debug` (false).
-
-`rtt_debug: true` makes the `rtt` probes count each data packet they store and each ACK they match or miss
-(`gtp_teid_latency_debug_events_total`) and log them. It costs a log line per TCP packet: use it to
-diagnose the probe, not in an experiment. The counters of `rtt` without it (`gtp_tcp_data_observed_total`,
-`gtp_tcp_ack_no_match_total`, `gtp_tcp_pending_evicted_total`...) already tell how many packets it misses.
+`sniffer_pending_timeout_seconds` (30), `one_way_sample` (16).
 
 ## Errors
 
@@ -189,7 +188,7 @@ Every problem in a profile is reported at once, by its place in the file:
 
 ```text
 Invalid monitoring profile monitoring.yaml:
-  - metrics.e2e.rtt: list every option, e.g. rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, imsis: [], slices: []}
+  - metrics.e2e.rtt: list every option, e.g. rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, debug: false, imsis: [], slices: []}
   - metrics.core.rtt; it belongs under metrics.e2e.rtt
 ```
 
