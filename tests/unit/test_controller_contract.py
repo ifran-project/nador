@@ -31,7 +31,7 @@ REQUEST_FIELDS = {
     "throughput": {"enabled", "allowed", "image"},
     "userPlanePaths": {"enabled", "allowed", "image", "port", "interval"},
 }
-OPTIONAL_REQUEST_FIELDS = {"targets", "pairer_image"}
+OPTIONAL_REQUEST_FIELDS = {"targets", "pairer_image", "debug"}
 METRICS = {name: options(name) for name in ("rtt", "throughput", "user_plane_paths", "n3_one_way")}
 CONTROLLER = "ghcr.io/ifran-project/nador-controller:sha-1"
 

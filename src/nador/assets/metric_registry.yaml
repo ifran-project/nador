@@ -6026,7 +6026,7 @@ metrics:
     type: counter
     meaning: Total number of optional latency match debug events observed by the exporter
     caveats:
-    - 'Exported only once the probe has seen a match-debug event (optional debugging): absent otherwise'
+    - 'Exported only with e2e.rtt debug, once the probe has seen a match-debug event: absent otherwise'
     use: rate(gtp_teid_latency_debug_events_total[30s]) for events per second, increase(gtp_teid_latency_debug_events_total[5m])
       for a count
     source: NADOR's latency probe (nador-images latency-probe, eBPF), on N3 at the gNB and the UPF

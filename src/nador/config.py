@@ -86,11 +86,13 @@ class Rtt(OnDemand):
     """TCP round-trip time per UE and slice, measured by eBPF probes on the N3 side of gNBs and UPFs.
 
     ``at`` chooses where it is measured; ``packet_pairing`` matches the same packet at both to split
-    the latency into segments, so it needs ``at: [gnb, upf]``. Empty ``imsis`` and ``slices`` mean all.
+    the latency into segments, so it needs ``at: [gnb, upf]``. ``debug`` counts and logs every packet the
+    probes store, match or miss, to diagnose them. Empty ``imsis`` and ``slices`` mean all.
     """
 
     at: list[Literal["gnb", "upf"]] = Field(default_factory=lambda: ["gnb", "upf"], min_length=1)
     packet_pairing: bool = False
+    debug: bool = False
     imsis: list[str] = Field(default_factory=list)
     slices: list[str] = Field(default_factory=list)
 
