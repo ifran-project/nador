@@ -187,6 +187,12 @@ def test_packet_pairing_adds_the_pairer():
     assert values["rtt"]["pairer_image"]
 
 
+def test_rtt_debug_reaches_the_controller():
+    rtt = {"rtt": options("rtt")}
+    assert controller(profile(metrics=rtt, tuning={"rtt_debug": True}))["rtt"]["debug"] is True
+    assert "debug" not in controller(profile(metrics=rtt))["rtt"]
+
+
 def test_an_on_demand_metric_is_deployed_stopped():
     values = controller(profile(metrics={"throughput": options("throughput", on_demand=True)}))
     assert values["throughput"] == values["throughput"] | {"enabled": False, "allowed": True}

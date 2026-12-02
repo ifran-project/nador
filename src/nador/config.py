@@ -378,6 +378,7 @@ class Tuning(StrictBaseModel):
     packet_ttl_seconds: float = Field(default=30, ge=1, le=300)
     sniffer_pending_timeout_seconds: float = Field(default=30, gt=0, le=3600)
     one_way_sample: int = Field(default=16, ge=1, le=0xFFFFFFFF)
+    rtt_debug: bool = False
 
     @model_validator(mode="after")
     def _timeout_fits_interval(self) -> Self:

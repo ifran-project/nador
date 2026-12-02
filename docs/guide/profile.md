@@ -176,7 +176,12 @@ core network functions export none: leave `metrics_port` out of their targets, o
 
 `probe_interval_seconds` (5), `probe_timeout_seconds` (2), `probe_capture_limit` (8),
 `packet_run_id` ("experiment"), `packet_state_limit` (4096), `packet_ttl_seconds` (30),
-`sniffer_pending_timeout_seconds` (30), `one_way_sample` (16).
+`sniffer_pending_timeout_seconds` (30), `one_way_sample` (16), `rtt_debug` (false).
+
+`rtt_debug: true` makes the `rtt` probes count each data packet they store and each ACK they match or miss
+(`gtp_teid_latency_debug_events_total`) and log them. It costs a log line per TCP packet: use it to
+diagnose the probe, not in an experiment. The counters of `rtt` without it (`gtp_tcp_data_observed_total`,
+`gtp_tcp_ack_no_match_total`, `gtp_tcp_pending_evicted_total`...) already tell how many packets it misses.
 
 ## Errors
 
