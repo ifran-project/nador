@@ -16,7 +16,7 @@ metrics:
     ue_mapper_coverage: false
     logs: true
   e2e:
-    rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, imsis: [], slices: []}
+    rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, debug: false, imsis: [], slices: []}
     n3_one_way: false
     user_plane_paths: false
   host:

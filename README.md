@@ -111,7 +111,7 @@ metrics:
   e2e:
     # TCP round-trip time per UE and slice, at the gNB, the UPF or both. packet_pairing matches
     # the same packet at both to split the path; empty imsis/slices mean every UE and slice.
-    rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, imsis: [], slices: []}
+    rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, debug: false, imsis: [], slices: []}
     n3_one_way: false               # one-way gNB-UPF latency: {on_demand, log_samples}
     user_plane_paths: false         # per-path packet counters: {on_demand, port, interval_seconds}
   host:

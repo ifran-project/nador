@@ -187,7 +187,9 @@ def test_every_metric_must_be_listed(tmp_path):
 
 def test_a_metric_with_options_must_list_all_of_them(tmp_path):
     data = profile(metrics={"rtt": {"slices": ["01:ffffff"]}})
-    expected = "rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, imsis: [], slices: [01:ffffff]}"
+    expected = (
+        "rtt: {on_demand: false, at: [gnb, upf], packet_pairing: false, debug: false, imsis: [], slices: [01:ffffff]}"
+    )
     with pytest.raises(ValueError, match=re.escape(expected)):
         MonitoringDeployment.from_yaml_file(write(tmp_path, data))
     with pytest.raises(ValueError, match="metrics.e2e.rtt: list every option"):
