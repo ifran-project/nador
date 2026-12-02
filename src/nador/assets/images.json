@@ -1,6 +1,6 @@
 {
   "images": {
-    "controller": "ghcr.io/ifran-project/nador-controller:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:454b6c6ecdf723f631f3303637b03bc98e73bf69279da9d4bc500fc4071c3648",
+    "controller": "ghcr.io/ifran-project/nador-controller:sha-5f0419b0abf8a307f6c79c992c4e6c90f578aaf2@sha256:7a21c2876770ff3f6e4c1682c5853d33b49554fc27aeeabeb99efe11fb18145d",
     "rtt_probe": "ghcr.io/ifran-project/ebpf-latency-probe:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:02e17a4947fada8f11b5f12e0aa39efbcd547340e9716e73e682f5eda7d9678f",
     "throughput_probe": "ghcr.io/ifran-project/nador-throughput-probe:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:3ac5cc3f89217a56d9d2516620a3a10093234f0f8e39de193143062dbb235bbc",
     "path_probe": "ghcr.io/ifran-project/nador-user-plane-path:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:7291cd933dc46f0d7f3857d3e1b4e9616c5ab238237a5655287cd27c2693ef90",
@@ -63,10 +63,10 @@
       "source_change": "Merge pull request #16 from ifran-project/commit-tags"
     },
     "external-controller": {
-      "digest": "sha256:454b6c6ecdf723f631f3303637b03bc98e73bf69279da9d4bc500fc4071c3648",
+      "digest": "sha256:7a21c2876770ff3f6e4c1682c5853d33b49554fc27aeeabeb99efe11fb18145d",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "5f0419b0abf8a307f6c79c992c4e6c90f578aaf2",
+      "source_change": "Merge pull request #19 from ifran-project/rtt-debug"
     },
     "n3-oneway": {
       "digest": "sha256:20079ce5644fd745cea60c42781e716d8aa4a53ece64713b3ab092e0b8da18d8",
