@@ -8,7 +8,7 @@
     "amf_sniffer": "ghcr.io/ifran-project/amf-sniffer:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:babb34f2fe58018dd55c467470557bc2e367c52d91b4f3053f404385d138942a",
     "smf_sniffer": "ghcr.io/ifran-project/smf-sniffer:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:4eb53d682258517682a01a8e55d5fac81a1353386b9c333c0d0d420da28b81eb",
     "ue_mapper": "ghcr.io/ifran-project/ue_mapper_api:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:0ee0ce4f1ea8bf52fb61af60f215d5f6bd7fbfeac07376932f9489f32e981fd2",
-    "packet_pairer": "ghcr.io/ifran-project/packet-pairer:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:91d53cf52a0646321361cee45a36d6946fcff056b0f3e10652cf7d857f7c2c1c",
+    "packet_pairer": "ghcr.io/ifran-project/packet-pairer:sha-d6cf1dcb7ef5d08c890dd31efd587543666d8a19@sha256:8fb51f9b7fbd7cee111016e196adc27f7e787e9db9e23282f87f25b7d65d5289",
     "kpi_calculator_oai": "ghcr.io/ifran-project/kpi-calculator-oai:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:50178222bcf7042b098d2f674f9f9d88105055b4131c549290d6647691fd25df",
     "cpu_probe": "ghcr.io/ifran-project/nador-probe-cpu@sha256:d76b479f156f43c30f57012f8b8f9d42b6d6114cf03bcf4d99da3d3cae63c77d",
     "drops_probe": "ghcr.io/ifran-project/nador-probe-drops@sha256:1d0482292e38b9115fb8f3f2ca3f11ccdaa921256fceff6c716b2598d3f2d3ff",
@@ -39,10 +39,10 @@
       "source_change": "Merge pull request #16 from ifran-project/commit-tags"
     },
     "packet-pairer": {
-      "digest": "sha256:91d53cf52a0646321361cee45a36d6946fcff056b0f3e10652cf7d857f7c2c1c",
+      "digest": "sha256:8fb51f9b7fbd7cee111016e196adc27f7e787e9db9e23282f87f25b7d65d5289",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "d6cf1dcb7ef5d08c890dd31efd587543666d8a19",
+      "source_change": "Merge pull request #18 from ifran-project/packet-pairer-port"
     },
     "smf-sniffer": {
       "digest": "sha256:4eb53d682258517682a01a8e55d5fac81a1353386b9c333c0d0d420da28b81eb",
