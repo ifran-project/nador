@@ -23,6 +23,14 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
   CSV, since a registry query names every metric of its group.
 - `load_run` and the split by window read both formats: runs recorded before keep working.
 
+### Fixed
+- `monitoring.remove()` failed on Kubernetes 1.35 and later: the cleanup Job could not stop the NGAP and PFCP
+  sniffers, since exec over a WebSocket now needs `create` on `pods/exec`, and the uninstall left the controller's
+  probe pods behind (#78). The monitoring role grants it.
+- The RTT probes no longer report the age of an old data packet as a round-trip time when an ACK is processed before
+  the data it acknowledges (nador-images#20). Core-side means, where the round trip is under a millisecond, reached
+  tens of milliseconds.
+
 ## [1.2.0] - 2026-11-28
 
 ### Fixed
