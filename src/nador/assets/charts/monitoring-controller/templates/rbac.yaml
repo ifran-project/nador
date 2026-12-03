@@ -22,7 +22,7 @@ rules:
     verbs: [get, list]
   - apiGroups: [""]
     resources: [pods/exec]
-    verbs: [get]
+    verbs: [create, get]
   {{- if eq . $.Release.Namespace }}
   - apiGroups: [apps]
     resources: [deployments]
