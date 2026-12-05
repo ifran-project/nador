@@ -316,6 +316,14 @@
     "query": "sum by (probe_role, stream) (rate(gtp_teid_latency_lost_events_total[5s]))"
   },
   {
+    "name": "tcp_recovery_delay_mean_ms_5s",
+    "query": "(sum by (imsi, ue_ip, slice, probe_role, mode) (rate(gtp_tcp_recovery_delay_seconds_sum[5s])) / sum by (imsi, ue_ip, slice, probe_role, mode) (rate(gtp_tcp_recovery_delay_seconds_count[5s]))) * 1000"
+  },
+  {
+    "name": "tcp_recovery_hz_5s",
+    "query": "sum by (imsi, ue_ip, slice, probe_role, mode) (rate(gtp_tcp_recovery_delay_seconds_count[5s]))"
+  },
+  {
     "name": "tcp_data_observed_hz_30s",
     "query": "sum by (mode, probe_role) (rate(gtp_tcp_data_observed_total[30s]))"
   },
@@ -334,6 +342,10 @@
   {
     "name": "tcp_ack_no_match_hz_30s",
     "query": "sum by (mode, probe_role) (rate(gtp_tcp_ack_no_match_total[30s]))"
+  },
+  {
+    "name": "tcp_recovery_held_hz_30s",
+    "query": "sum by (mode, probe_role) (rate(gtp_tcp_recovery_held_total[30s]))"
   },
   {
     "name": "same_packet_upf_rtt_latest_ms",

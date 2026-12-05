@@ -12,6 +12,10 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 - `rtt` has a `debug` option: `true` makes its probes export `gtp_teid_latency_debug_events_total` (each packet they
   store, each ACK they match or miss) and log the same events, to diagnose them. **Profiles that turn `rtt` on must
   list it** (`debug: false` keeps today's behaviour).
+- `rtt` records loss recovery apart from the RTT, with the nador-images probes that export it: when a retransmission
+  releases an ACK, the delay goes to `gtp_tcp_recovery_delay_seconds` and `gtp_tcp_recovery_held_total`, not to
+  `gtp_teid_latency_*` (Karn's rule). Queries `tcp_recovery_delay_mean_ms_5s`, `tcp_recovery_hz_5s` and
+  `tcp_recovery_held_hz_30s`.
 
 ### Changed
 - `ExperimentRun` writes its samples to `prometheus_timeseries.csv.gz`, a gzip-compressed CSV, instead of

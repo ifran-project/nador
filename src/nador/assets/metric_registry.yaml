@@ -5962,6 +5962,37 @@ metrics:
     produced_by: e2e.rtt
     evidence: ['source: nador-images 90765f3 latency-probe/exporter.py', exporter help text, catalog 2026-11-08]
     verified: true
+  gtp_tcp_recovery_delay_seconds:
+    kind: probe
+    layer: user_plane
+    type: histogram
+    unit: s
+    meaning: 'Time from TCP data to the ACK that a retransmission released, seen at an N3 anchor (probe_role gnb or upf)
+      for a UE: the loss recovery, not a round-trip time'
+    better: lower
+    caveats:
+    - 'Karn''s rule (RFC 6298): these samples are kept out of gtp_teid_latency_*, so the RTT does not include them'
+    - The loss happened before the ACK came back past the anchor; which side lost the packet is not known from this metric
+    ue_labels: [imsi, ue_ip, slice, ran_ue_id, ue_id, teid]
+    labels: [gnb_id, kind, mode, probe_role, teid_direction]
+    use: rate(gtp_tcp_recovery_delay_seconds_sum[5s]) / rate(gtp_tcp_recovery_delay_seconds_count[5s]) for the mean;
+      rate(gtp_tcp_recovery_delay_seconds_count[5s]) for recoveries per second
+    source: NADOR's latency probe (nador-images latency-probe, eBPF), on N3 at the gNB and the UPF
+    produced_by: e2e.rtt
+    evidence: ['source: nador-images branch rtt-loss-recovery latency-probe/exporter.py', exporter help text]
+    verified: false
+  gtp_tcp_recovery_held_total:
+    kind: probe
+    layer: user_plane
+    type: counter
+    meaning: Total number of TCP ACKs released by a retransmission, which the userspace correlator does not report as RTT
+    labels: [mode, probe_role]
+    use: rate(gtp_tcp_recovery_held_total[30s]) for events per second, increase(gtp_tcp_recovery_held_total[5m]) for a
+      count
+    source: NADOR's latency probe (nador-images latency-probe, eBPF), on N3 at the gNB and the UPF
+    produced_by: e2e.rtt
+    evidence: ['source: nador-images branch rtt-loss-recovery latency-probe/exporter.py', exporter help text]
+    verified: false
   gtp_tcp_repeat_history_evictions_total:
     kind: probe
     layer: user_plane
@@ -8006,6 +8037,18 @@ queries:
     reads: [gtp_teid_latency_lost_events_total]
     by: [probe_role, stream]
     verified: false
+  tcp_recovery_delay_mean_ms_5s:
+    meaning: 'Time from TCP data to the ACK that a retransmission released (loss recovery, not an RTT): mean, in ms, over
+      5s, per imsi, ue_ip, slice, probe_role, mode'
+    reads: [gtp_tcp_recovery_delay_seconds]
+    by: [imsi, ue_ip, slice, probe_role, mode]
+    verified: false
+  tcp_recovery_hz_5s:
+    meaning: 'Time from TCP data to the ACK that a retransmission released (loss recovery, not an RTT): events per second,
+      over 5s, per imsi, ue_ip, slice, probe_role, mode'
+    reads: [gtp_tcp_recovery_delay_seconds]
+    by: [imsi, ue_ip, slice, probe_role, mode]
+    verified: false
   tcp_data_observed_hz_30s:
     meaning: 'Total number of TCP data observations entering the userspace correlator: events per second, over 30s, per
       mode, probe_role'
@@ -8034,6 +8077,12 @@ queries:
     meaning: 'Total number of TCP ACK observations that found no pending sample to match: events per second, over 30s, per
       mode, probe_role'
     reads: [gtp_tcp_ack_no_match_total]
+    by: [mode, probe_role]
+    verified: false
+  tcp_recovery_held_hz_30s:
+    meaning: 'Total number of TCP ACKs released by a retransmission, which the userspace correlator does not report as
+      RTT: events per second, over 30s, per mode, probe_role'
+    reads: [gtp_tcp_recovery_held_total]
     by: [mode, probe_role]
     verified: false
   same_packet_upf_rtt_latest_ms:
