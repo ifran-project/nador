@@ -34,6 +34,9 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 - The RTT probes no longer report the age of an old data packet as a round-trip time when an ACK is processed before
   the data it acknowledges (nador-images#20). Core-side means, where the round trip is under a millisecond, reached
   tens of milliseconds.
+- After `monitoring.remove()`, the RNTI mapper, UE mapper and OAI KPI calculator pods kept running until Kubernetes
+  killed them 30 s later: their process ignored SIGTERM (nador-images#21). A monitoring deployed again at once could
+  run the old RNTI mapper next to the new one, with `ran_ue_info` twice.
 
 ## [1.2.0] - 2026-11-28
 
