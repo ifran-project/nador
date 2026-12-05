@@ -1,7 +1,7 @@
 {
   "images": {
     "controller": "ghcr.io/ifran-project/nador-controller:sha-5f0419b0abf8a307f6c79c992c4e6c90f578aaf2@sha256:7a21c2876770ff3f6e4c1682c5853d33b49554fc27aeeabeb99efe11fb18145d",
-    "rtt_probe": "ghcr.io/ifran-project/ebpf-latency-probe:sha-4c3d983f2e0598e5ec749c554dd68846a806f79d@sha256:f242f3724f60abe90febd1caf5f0c579df4245b4bf58fc48e859db981399df36",
+    "rtt_probe": "ghcr.io/ifran-project/ebpf-latency-probe:sha-544d3c067ba364b7b365ddcd3f7c58ea75733e55@sha256:b53e1f7dd639224e2bbbd847a09713bfe196d99170f09fa7b0cb7a907b774df0",
     "throughput_probe": "ghcr.io/ifran-project/nador-throughput-probe:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:3ac5cc3f89217a56d9d2516620a3a10093234f0f8e39de193143062dbb235bbc",
     "path_probe": "ghcr.io/ifran-project/nador-user-plane-path:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:7291cd933dc46f0d7f3857d3e1b4e9616c5ab238237a5655287cd27c2693ef90",
     "one_way_probe": "ghcr.io/ifran-project/nador-n3-oneway:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:20079ce5644fd745cea60c42781e716d8aa4a53ece64713b3ab092e0b8da18d8",
@@ -33,10 +33,10 @@
       "source_change": "Merge pull request #21 from ifran-project/mappers-sigterm"
     },
     "latency-probe": {
-      "digest": "sha256:f242f3724f60abe90febd1caf5f0c579df4245b4bf58fc48e859db981399df36",
+      "digest": "sha256:b53e1f7dd639224e2bbbd847a09713bfe196d99170f09fa7b0cb7a907b774df0",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "4c3d983f2e0598e5ec749c554dd68846a806f79d",
-      "source_change": "Merge pull request #20 from ifran-project/tcp-corr-order"
+      "source_commit": "544d3c067ba364b7b365ddcd3f7c58ea75733e55",
+      "source_change": "Merge pull request #22 from ifran-project/rtt-loss-recovery"
     },
     "packet-pairer": {
       "digest": "sha256:8fb51f9b7fbd7cee111016e196adc27f7e787e9db9e23282f87f25b7d65d5289",
