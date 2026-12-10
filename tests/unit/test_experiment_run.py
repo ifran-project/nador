@@ -71,6 +71,19 @@ async def test_a_failed_section_marks_the_run_failed(tmp_path):
     assert metadata["error"] == "workload failed"
 
 
+async def test_a_section_timed_elsewhere_keeps_its_own_start_and_end(tmp_path):
+    async with ExperimentRun(tmp_path / "run", timezone="UTC") as run:
+        run.add_section("iperf", 1_700_000_005.0, 1_700_000_025.0)
+        with pytest.raises(ValueError, match="Duplicate"):
+            run.add_section("iperf", 1_700_000_030.0, 1_700_000_040.0)
+        with pytest.raises(ValueError, match="ends before"):
+            run.add_section("late", 1_700_000_040.0, 1_700_000_030.0)
+
+    events = [json.loads(line) for line in (run.directory / "timeline_events.jsonl").read_text().splitlines()]
+    iperf = [(e["phase"], e["epoch"], e.get("status")) for e in events if e["name"] == "iperf"]
+    assert iperf == [("start", 1_700_000_005.0, None), ("end", 1_700_000_025.0, "completed")]
+
+
 class Recorder(Collector):
     """Records the order of lifecycle calls; can be told to fail a step."""
 
