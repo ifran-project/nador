@@ -152,7 +152,12 @@ class Difference:
     b: Summary
     change: float | None = field(metadata={"doc": "median of b minus median of a; None if one has no samples"})
     noise: float | None = field(metadata={"doc": "the change in sample-to-sample noise of the series"})
-    share: float = field(metadata={"doc": "the change as a share of the query's scale: how differences rank"})
+    share: float = field(
+        metadata={
+            "doc": "the change as a share of the query's scale, or for a series in one window only its level there: "
+            "how differences rank"
+        }
+    )
 
 
 @dataclass(frozen=True)
@@ -306,7 +311,9 @@ def compare_windows(
     """Each series in two windows the caller chooses, ranked by how much their medians differ.
 
     Neither window is a reference: the change is b minus a, also given in the series' noise and as a share of its
-    query's scale. Series with samples in only one window come after the others.
+    query's scale. A series with samples in one window only (one that starts or stops between them, such as the
+    throughput of a test) has no change, and ranks by its level in that window as a share of the scale. The same
+    series read by two queries of one metric, with the same values, is listed once.
     """
     run = _run(run)
     registry = registry or load_registry()
@@ -318,15 +325,31 @@ def compare_windows(
         timed = _values(series, registry)
         summary_a, summary_b = _summary(about, window_a, timed), _summary(about, window_b, timed)
         change = noise = None
-        share = 0.0
+        level = 0.0  # what ranks it, as a share of the scale
         if summary_a.median is not None and summary_b.median is not None:
             change = summary_b.median - summary_a.median
             sigma = _noise([value for _, value in timed])
             noise = round(change / sigma, 1) if sigma else None
-            scale = scales[_scale_key(series)]
-            share = round(abs(change) / scale, 3) if scale else 0.0
+            level = change
+        elif summary_a.median is not None or summary_b.median is not None:
+            level = summary_a.median if summary_b.median is None else summary_b.median
+        scale = scales[_scale_key(series)]
+        share = round(abs(level) / scale, 3) if scale else 0.0
         differences.append(Difference(about, summary_a, summary_b, change, noise, share))
-    return sorted(differences, key=lambda d: (d.change is None, -d.share))
+    return _once(sorted(differences, key=lambda d: -d.share), registry)
+
+
+def _once(differences: list[Difference], registry: MetricRegistry) -> list[Difference]:
+    """The differences without repeats: a series two queries of one metric read with the same values comes once."""
+    seen: set[tuple[object, ...]] = set()
+    kept = []
+    for difference in differences:
+        about, a, b = difference.about, difference.a, difference.b
+        key = (about.series, _metric_of(about, registry), a.samples, a.median, b.samples, b.median)
+        if key not in seen:
+            seen.add(key)
+            kept.append(difference)
+    return kept
 
 
 def timeline(

@@ -159,6 +159,23 @@ def test_two_windows_are_compared_without_either_being_a_reference(run):
     assert first.noise > 5
 
 
+def test_a_series_in_one_window_only_ranks_by_its_level_there(run):
+    first = compare_windows(run, "idle", "iperf")[0]
+    assert first.about.query_name == "n3_throughput_bps"
+    assert (first.a.samples, first.b.median, first.change, first.share) == (0, 5e6, None, 1.0)
+
+
+def test_one_series_read_by_two_queries_of_its_metric_is_listed_once(tmp_path):
+    labels = {"namespace": "oai-ran", "pod": "gnb-0", "container": "gnb"}
+    values = steady(0, 10, 0.1) + steady(10, 30, 0.9)
+    series = [
+        (name, "sum(rate(container_cpu_usage_seconds_total[30s]))", labels, values)
+        for name in ("container_cpu_cores", "container_cpu_cores_30s_any")
+    ]
+    differences = compare_windows(recorded(tmp_path, SECTIONS, series), "idle", "iperf")
+    assert [d.about.query_name for d in differences] == ["container_cpu_cores"]
+
+
 def test_an_unknown_window_says_what_windows_exist(run):
     with pytest.raises(ValueError, match=r"Unknown window 'busy'.*\['idle', 'iperf'\].*12:30"):
         summarize(run, "busy")

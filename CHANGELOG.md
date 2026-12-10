@@ -28,6 +28,10 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 - `load_run` and the split by window read both formats: runs recorded before keep working.
 
 ### Fixed
+- `compare_windows` ranks a series that has samples in one window only (one that starts or stops between them,
+  such as the throughput of a traffic test) by its level there; it came last before, even when it was the largest
+  difference. A series that two queries of one metric read with the same values (`container_cpu_cores` and
+  `container_cpu_cores_30s_any`) is listed once.
 - `monitoring.remove()` failed on Kubernetes 1.35 and later: the cleanup Job could not stop the NGAP and PFCP
   sniffers, since exec over a WebSocket now needs `create` on `pods/exec`, and the uninstall left the controller's
   probe pods behind (#78). The monitoring role grants it.
