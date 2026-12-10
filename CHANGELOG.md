@@ -9,6 +9,9 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 ## [Unreleased]
 
 ### Added
+- `ExperimentRun.add_section(name, start, end)` records a section timed elsewhere, such as an iperf3 test from its
+  own report: without the seconds spent starting it and reading its report on the UE, which made a 20 s test's
+  section last about 30 s.
 - `rtt` has a `debug` option: `true` makes its probes export `gtp_teid_latency_debug_events_total` (each packet they
   store, each ACK they match or miss) and log the same events, to diagnose them. **Profiles that turn `rtt` on must
   list it** (`debug: false` keeps today's behaviour).

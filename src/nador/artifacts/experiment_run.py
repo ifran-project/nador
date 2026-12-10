@@ -148,12 +148,7 @@ class ExperimentRun:
     @contextmanager
     def section(self, name: str) -> Iterator[None]:
         """Record the start, end and outcome of one named experiment section."""
-        self._require_active("Use sections")
-        if not name or not name.strip():
-            raise ValueError("Section name cannot be empty")
-        if name in self._sections:
-            raise ValueError(f"Duplicate section {name!r}")
-        self._sections.add(name)
+        self._new_section(name)
         self._event("section", "start", name)
         status = "completed"
         try:
@@ -164,12 +159,32 @@ class ExperimentRun:
         finally:
             self._event("section", "end", name, status=status)
 
+    def add_section(self, name: str, start: float, end: float, status: str = "completed") -> None:
+        """Record a section timed elsewhere, from its start and end in Unix seconds.
+
+        For a workload whose own report times it better than the code around it: an iperf3 test from its report,
+        without the seconds spent starting and reading it on the UE.
+        """
+        if not start <= end:
+            raise ValueError(f"Section {name!r} ends before it starts")
+        self._new_section(name)
+        self._event("section", "start", name, at=start)
+        self._event("section", "end", name, at=end, status=status)
+
+    def _new_section(self, name: str) -> None:
+        self._require_active("Use sections")
+        if not name or not name.strip():
+            raise ValueError("Section name cannot be empty")
+        if name in self._sections:
+            raise ValueError(f"Duplicate section {name!r}")
+        self._sections.add(name)
+
     def _require_active(self, action: str) -> None:
         if not self._entered or self._closed:
             raise RuntimeError(f"{action} inside async with {type(self).__name__}(...)")
 
-    def _event(self, level: str, phase: str, name: str, **extra: Any) -> None:
-        now = datetime.now(UTC)
+    def _event(self, level: str, phase: str, name: str, at: float | None = None, **extra: Any) -> None:
+        now = datetime.now(UTC) if at is None else datetime.fromtimestamp(at, UTC)
         event = {
             "run_id": self.run_id,
             "level": level,
