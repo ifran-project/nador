@@ -325,14 +325,13 @@ def compare_windows(
         timed = _values(series, registry)
         summary_a, summary_b = _summary(about, window_a, timed), _summary(about, window_b, timed)
         change = noise = None
-        level = 0.0  # what ranks it, as a share of the scale
-        if summary_a.median is not None and summary_b.median is not None:
-            change = summary_b.median - summary_a.median
+        median_a, median_b = summary_a.median, summary_b.median
+        if median_a is not None and median_b is not None:
+            change = median_b - median_a
             sigma = _noise([value for _, value in timed])
             noise = round(change / sigma, 1) if sigma else None
-            level = change
-        elif summary_a.median is not None or summary_b.median is not None:
-            level = summary_a.median if summary_b.median is None else summary_b.median
+        # what ranks it: the change, or the level of a series in one window only
+        level = change if change is not None else (median_b if median_b is not None else median_a) or 0.0
         scale = scales[_scale_key(series)]
         share = round(abs(level) / scale, 3) if scale else 0.0
         differences.append(Difference(about, summary_a, summary_b, change, noise, share))
