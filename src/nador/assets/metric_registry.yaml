@@ -436,6 +436,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: identifier
     meaning: Physical cell identity of the cell; its value is an identifier
     ue_labels: [cell_index]
     labels: [ran_component, ran_role]
@@ -845,6 +846,7 @@ metrics:
     layer: ran
     component: du
     type: gauge
+    unit: identifier
     meaning: 'OCUDU DU-high MAC, cell 0: its PCI; the value is an identifier'
     labels: [ran_component, ran_role]
     source: OCUDU's JSON metrics, exported by NADOR's ocudu-metrics collector (telegraf)
@@ -1339,6 +1341,7 @@ metrics:
     layer: ran
     component: du
     type: gauge
+    unit: ratio
     meaning: 'OCUDU DU-low (upper PHY): error vector magnitude of the uplink signal'
     better: lower
     caveats: [OCUDU's generator does not state the unit of the EVM]
@@ -2047,6 +2050,7 @@ metrics:
     kind: probe
     layer: ran
     type: gauge
+    unit: restarts
     meaning: Cumulative parser/process restarts for this capture worker
     better: lower
     source: NADOR's split-signaling probe (nador-images extended-node)
@@ -2057,6 +2061,7 @@ metrics:
     kind: probe
     layer: ran
     type: gauge
+    unit: boolean
     meaning: Capture process alive, not proof of protocol visibility
     source: NADOR's split-signaling probe (nador-images extended-node)
     produced_by: ran.split_signaling
@@ -2066,6 +2071,7 @@ metrics:
     kind: probe
     layer: ran
     type: gauge
+    unit: sources
     meaning: Sources omitted due to capture limit
     source: NADOR's split-signaling probe (nador-images extended-node)
     produced_by: ran.split_signaling
@@ -2075,6 +2081,7 @@ metrics:
     kind: probe
     layer: ran
     type: gauge
+    unit: entries
     meaning: Bounded retained evidence, not unique UEs
     source: NADOR's split-signaling probe (nador-images extended-node)
     produced_by: ran.split_signaling
@@ -2084,6 +2091,7 @@ metrics:
     kind: probe
     layer: ran
     type: counter
+    unit: events
     meaning: Passive split evidence events, not unique UEs
     use: rate(nador_split_context_events_total[30s]) for events per second, increase(nador_split_context_events_total[5m])
       for a count
@@ -2105,6 +2113,7 @@ metrics:
     kind: probe
     layer: ran
     type: gauge
+    unit: PDUs
     meaning: Cumulative decoded PDUs per worker; both endpoints may observe the same PDU
     source: NADOR's split-signaling probe (nador-images extended-node)
     produced_by: ran.split_signaling
@@ -2198,6 +2207,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: bits/symbol
     meaning: Modulation order of the UE's last PDSCH
     better: higher
     caveats:
@@ -2216,6 +2226,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: layers
     meaning: Layers of the UE's last PDSCH
     better: higher
     caveats:
@@ -2534,6 +2545,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: Wideband CQI of the UE's last CSI report
     better: higher
     caveats:
@@ -2621,6 +2633,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: Downlink MCS index link adaptation currently uses
     better: higher
     ue_labels: [rnti, pci, cell_id]
@@ -2764,6 +2777,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: info
     meaning: 1 for each logical channel the UE has (lcid label); LCID 4 is its first data radio bearer
     ue_labels: [rnti, pci, cell_id]
     labels: [lcid]
@@ -2865,6 +2879,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: 'Precoding matrix indicator of the UE''s last CSI report: index 0 is i1, index 1 is i2'
     caveats:
     - 'OAI prints CQI, RI and PMI only after a CSI report from the UE (CSI_report print_report): absent without CSI reporting,
@@ -2952,6 +2967,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: bits/symbol
     meaning: 'Uplink modulation order of the current MCS: 2 QPSK, 4 16QAM, 6 64QAM, 8 256QAM'
     better: higher
     ue_labels: [rnti, pci, cell_id]
@@ -2968,6 +2984,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: layers
     meaning: Rank indicator of the UE's last CSI report (layers)
     better: higher
     caveats:
@@ -3039,6 +3056,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: Uplink MCS index link adaptation currently uses
     better: higher
     ue_labels: [rnti, pci, cell_id]
@@ -3055,6 +3073,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: Uplink MCS table of the UE's bandwidth part (the number OAI prints in parentheses before the MCS), not an MCS
       index
     ue_labels: [rnti, pci, cell_id]
@@ -3267,6 +3286,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: NR-ARFCN
     meaning: Downlink ARFCN of the cell (its carrier with TDD)
     ue_labels: [pci, cell_id]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
@@ -3313,6 +3333,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: NR-ARFCN
     meaning: ARFCN of the cell's SSB
     ue_labels: [pci, cell_id]
     source: OAI metrics parser (nador-images oai-gnb-metrics-parser), from the OAI gNB's stats files
@@ -3329,6 +3350,7 @@ metrics:
     layer: ran
     component: du
     type: gauge
+    unit: identifier
     meaning: 'RLC metrics: the data radio bearer of the series; its value is an identifier, not a measurement'
     labels: [ran_component, ran_role]
     source: OCUDU's JSON metrics, exported by NADOR's ocudu-metrics collector (telegraf)
@@ -3344,6 +3366,7 @@ metrics:
     layer: ran
     component: du
     type: gauge
+    unit: identifier
     meaning: 'RLC metrics: the DU of the series; its value is an identifier, not a measurement'
     labels: [ran_component, ran_role]
     source: OCUDU's JSON metrics, exported by NADOR's ocudu-metrics collector (telegraf)
@@ -3847,6 +3870,7 @@ metrics:
     layer: ran
     component: du
     type: gauge
+    unit: identifier
     meaning: 'RLC metrics: the UE of the series; its value is an identifier, not a measurement'
     labels: [ran_component, ran_role]
     source: OCUDU's JSON metrics, exported by NADOR's ocudu-metrics collector (telegraf)
@@ -3983,6 +4007,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: Mean CQI the UE reported in the period, rounded; -1 when it reported none
     better: higher
     ue_labels: [rnti, pci, cell_index]
@@ -4031,6 +4056,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: Average MCS index of the UE's downlink grants in the period
     better: higher
     ue_labels: [rnti, pci, cell_index]
@@ -4081,6 +4107,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: layers
     meaning: Mean downlink rank the UE reported in the period (layers); 1 when it reported none
     better: higher
     ue_labels: [rnti, pci, cell_index]
@@ -4432,6 +4459,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: identifier
     meaning: The UE's index in the DU; its value is an identifier, not a measurement
     ue_labels: [rnti, pci, cell_index]
     labels: [ran_component, ran_role]
@@ -4463,6 +4491,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: index
     meaning: Average MCS index of the UE's uplink grants in the period
     better: higher
     ue_labels: [rnti, pci, cell_index]
@@ -4513,6 +4542,7 @@ metrics:
     kind: exporter
     layer: ran
     type: gauge
+    unit: layers
     meaning: Mean uplink rank used for the UE in the period (layers); 1 when none
     better: higher
     ue_labels: [rnti, pci, cell_index]
@@ -4530,6 +4560,7 @@ metrics:
     layer: core
     component: amf
     type: gauge
+    unit: sessions
     meaning: AMF Sessions
     source: Open5GS AMF's own metrics
     produced_by: a core target with metrics_port
@@ -4541,6 +4572,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: bearers
     meaning: Active Bearers
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
@@ -4552,6 +4584,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of authentication failure messages received by the AMF
     better: lower
     caveats:
@@ -4570,6 +4603,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of authentication rejections sent by the AMF
     better: lower
     use: rate(fivegs_amffunction_amf_authreject[30s]) for events per second, increase(fivegs_amffunction_amf_authreject[5m])
@@ -4584,6 +4618,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of authentication requests sent by the AMF
     use: rate(fivegs_amffunction_amf_authreq[30s]) for events per second, increase(fivegs_amffunction_amf_authreq[5m]) for
       a count
@@ -4597,6 +4632,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of UE Configuration Update commands requested by the AMF
     use: rate(fivegs_amffunction_mm_confupdate[30s]) for events per second, increase(fivegs_amffunction_mm_confupdate[5m])
       for a count
@@ -4610,6 +4646,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of UE Configuration Update complete messages received by the AMF
     use: rate(fivegs_amffunction_mm_confupdatesucc[30s]) for events per second, increase(fivegs_amffunction_mm_confupdatesucc[5m])
       for a count
@@ -4623,6 +4660,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of 5G paging procedures initiated at the AMF
     use: rate(fivegs_amffunction_mm_paging5greq[30s]) for events per second, increase(fivegs_amffunction_mm_paging5greq[5m])
       for a count
@@ -4636,6 +4674,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of successful 5G paging procedures initiated at the AMF
     use: rate(fivegs_amffunction_mm_paging5gsucc[30s]) for events per second, increase(fivegs_amffunction_mm_paging5gsucc[5m])
       for a count
@@ -4649,6 +4688,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of failed emergency registrations at the AMF
     better: lower
     caveats:
@@ -4667,6 +4707,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of emergency registration requests received by the AMF
     use: rate(fivegs_amffunction_rm_regemergreq[30s]) for events per second, increase(fivegs_amffunction_rm_regemergreq[5m])
       for a count
@@ -4680,6 +4721,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of successful emergency registrations at the AMF
     use: rate(fivegs_amffunction_rm_regemergsucc[30s]) for events per second, increase(fivegs_amffunction_rm_regemergsucc[5m])
       for a count
@@ -4693,6 +4735,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of failed initial registrations at the AMF
     better: lower
     caveats:
@@ -4711,6 +4754,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of initial registration requests received by the AMF
     use: rate(fivegs_amffunction_rm_reginitreq[30s]) for events per second, increase(fivegs_amffunction_rm_reginitreq[5m])
       for a count
@@ -4724,6 +4768,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of successful initial registrations at the AMF
     use: rate(fivegs_amffunction_rm_reginitsucc[30s]) for events per second, increase(fivegs_amffunction_rm_reginitsucc[5m])
       for a count
@@ -4737,6 +4782,7 @@ metrics:
     layer: core
     component: amf
     type: gauge
+    unit: subscribers
     meaning: Number of registered state subscribers per AMF
     labels: [plmnid, snssai]
     source: Open5GS AMF's own metrics
@@ -4749,6 +4795,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of failed mobility registration updates at the AMF
     better: lower
     caveats:
@@ -4767,6 +4814,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of mobility registration update requests received by the AMF
     use: rate(fivegs_amffunction_rm_regmobreq[30s]) for events per second, increase(fivegs_amffunction_rm_regmobreq[5m])
       for a count
@@ -4780,6 +4828,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of successful mobility registration updates at the AMF
     use: rate(fivegs_amffunction_rm_regmobsucc[30s]) for events per second, increase(fivegs_amffunction_rm_regmobsucc[5m])
       for a count
@@ -4793,6 +4842,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of failed periodic registration update requests at the AMF
     better: lower
     caveats:
@@ -4811,6 +4861,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Number of periodic registration update requests received by the AMF
     use: rate(fivegs_amffunction_rm_regperiodreq[30s]) for events per second, increase(fivegs_amffunction_rm_regperiodreq[5m])
       for a count
@@ -4824,6 +4875,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: procedures
     meaning: Number of successful periodic registration update requests at the AMF
     use: rate(fivegs_amffunction_rm_regperiodsucc[30s]) for events per second, increase(fivegs_amffunction_rm_regperiodsucc[5m])
       for a count
@@ -4837,6 +4889,7 @@ metrics:
     layer: core
     component: amf
     type: histogram
+    unit: unknown
     meaning: Time of registration procedure
     caveats:
     - 'Open5GS 2.8.0 defines this histogram but no code records a registration time: never filled'
@@ -4926,6 +4979,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: procedures
     meaning: Number of failed N4 session establishments evidented by SMF
     better: lower
     caveats:
@@ -4944,6 +4998,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Number of requested N4 session establishments evidented by SMF
     use: rate(fivegs_smffunction_sm_n4sessionestabreq[30s]) for events per second, increase(fivegs_smffunction_sm_n4sessionestabreq[5m])
       for a count
@@ -4957,6 +5012,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Number of requested N4 session reports evidented by SMF
     use: rate(fivegs_smffunction_sm_n4sessionreport[30s]) for events per second, increase(fivegs_smffunction_sm_n4sessionreport[5m])
       for a count
@@ -4970,6 +5026,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: procedures
     meaning: Number of successful N4 session reports evidented by SMF
     use: rate(fivegs_smffunction_sm_n4sessionreportsucc[30s]) for events per second, increase(fivegs_smffunction_sm_n4sessionreportsucc[5m])
       for a count
@@ -4983,6 +5040,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: sessions
     meaning: Number of PDU sessions failed to be created by the SMF
     better: lower
     caveats:
@@ -5001,6 +5059,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: sessions
     meaning: Number of PDU sessions requested to be created by the SMF
     labels: [plmnid, snssai]
     use: rate(fivegs_smffunction_sm_pdusessioncreationreq[30s]) for events per second, increase(fivegs_smffunction_sm_pdusessioncreationreq[5m])
@@ -5015,6 +5074,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: sessions
     meaning: Number of PDU sessions successfully created by the SMF
     labels: [plmnid, snssai]
     use: rate(fivegs_smffunction_sm_pdusessioncreationsucc[30s]) for events per second, increase(fivegs_smffunction_sm_pdusessioncreationsucc[5m])
@@ -5029,6 +5089,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: QoS flows
     meaning: Number of QoS flows at the SMF
     labels: [plmnid, snssai, fiveqi]
     source: Open5GS SMF's own metrics
@@ -5041,6 +5102,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: sessions
     meaning: Active Sessions
     labels: [plmnid, snssai]
     source: Open5GS SMF's own metrics
@@ -5053,6 +5115,7 @@ metrics:
     layer: core
     component: upf
     type: counter
+    unit: procedures
     meaning: Number of failed N4 session establishments
     better: lower
     caveats:
@@ -5071,6 +5134,7 @@ metrics:
     layer: core
     component: upf
     type: counter
+    unit: messages
     meaning: Number of requested N4 session establishments
     use: rate(fivegs_upffunction_sm_n4sessionestabreq[30s]) for events per second, increase(fivegs_upffunction_sm_n4sessionestabreq[5m])
       for a count
@@ -5084,6 +5148,7 @@ metrics:
     layer: core
     component: upf
     type: counter
+    unit: messages
     meaning: Number of requested N4 session reports
     use: rate(fivegs_upffunction_sm_n4sessionreport[30s]) for events per second, increase(fivegs_upffunction_sm_n4sessionreport[5m])
       for a count
@@ -5097,6 +5162,7 @@ metrics:
     layer: core
     component: upf
     type: counter
+    unit: procedures
     meaning: Number of successful N4 session reports
     use: rate(fivegs_upffunction_sm_n4sessionreportsucc[30s]) for events per second, increase(fivegs_upffunction_sm_n4sessionreportsucc[5m])
       for a count
@@ -5110,6 +5176,7 @@ metrics:
     layer: core
     component: upf
     type: gauge
+    unit: QoS flows
     meaning: Number of QoS flows of UPF
     labels: [dnn]
     source: Open5GS UPF's own metrics
@@ -5122,6 +5189,7 @@ metrics:
     layer: core
     component: upf
     type: gauge
+    unit: sessions
     meaning: Active Sessions
     source: Open5GS UPF's own metrics
     produced_by: a core target with metrics_port
@@ -5133,6 +5201,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv1C CreatePDPContextRequest messages
     use: rate(gn_rx_createpdpcontextreq[30s]) for events per second, increase(gn_rx_createpdpcontextreq[5m]) for a count
     source: Open5GS SMF's own metrics
@@ -5145,6 +5214,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv1C DeletePDPContextRequest messages
     use: rate(gn_rx_deletepdpcontextreq[30s]) for events per second, increase(gn_rx_deletepdpcontextreq[5m]) for a count
     source: Open5GS SMF's own metrics
@@ -5157,6 +5227,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv1C messages discarded due to parsing failure
     better: lower
     use: rate(gn_rx_parse_failed[30s]) for events per second, increase(gn_rx_parse_failed[5m]) for a count
@@ -5170,6 +5241,7 @@ metrics:
     layer: core
     component: amf
     type: gauge
+    unit: gNBs
     meaning: gNodeBs
     source: Open5GS AMF's own metrics
     produced_by: a core target with metrics_port
@@ -5181,6 +5253,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: contexts
     meaning: Active GTPv1 PDP Contexts (GGSN)
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
@@ -5192,6 +5265,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: sessions
     meaning: Active GTPv2 Sessions (PGW)
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
@@ -5203,6 +5277,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: failures
     meaning: Unable to allocate new GTP (peer) Node
     better: lower
     use: rate(gtp_new_node_failed[30s]) for events per second, increase(gtp_new_node_failed[5m]) for a count
@@ -5216,6 +5291,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv1C CreatePDPContextRequest messages
     caveats:
     - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
@@ -5234,6 +5310,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv1C DeletePDPContextRequest messages
     caveats:
     - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
@@ -5252,6 +5329,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv1C messages discarded due to parsing failure
     better: lower
     caveats:
@@ -5270,6 +5348,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv2C CreateSessionRequest messages
     caveats:
     - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
@@ -5288,6 +5367,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv2C DeleteSessionRequest messages
     caveats:
     - 'Exported per GTP-C peer, once an SGW-C sends the SMF GTP-C messages (S5-C or Gn, a 4G core): never in a 5G standalone
@@ -5306,6 +5386,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv2C messages discarded due to parsing failure
     better: lower
     caveats:
@@ -5325,6 +5406,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: peers
     meaning: Active GTP peers
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
@@ -5336,6 +5418,7 @@ metrics:
     layer: core
     component: amf
     type: gauge
+    unit: boolean
     meaning: One after capture initialization succeeds in this probe process
     better: higher
     labels: [node]
@@ -5348,6 +5431,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: exchanges
     meaning: Unambiguously correlated request/response pairs by parsed response-list outcome
     labels: [outcome]
     use: rate(ngap_pdu_session_setup_completed_total[30s]) for events per second, increase(ngap_pdu_session_setup_completed_total[5m])
@@ -5361,6 +5445,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: errors
     meaning: Packet-processing exceptions in this probe
     better: lower
     labels: [node]
@@ -5390,6 +5475,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Pending requests without an observed response before the local observation timeout
     better: lower
     labels: [node]
@@ -5416,6 +5502,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Request messages overlapping an unresolved identical UE/session set
     better: lower
     labels: [node]
@@ -5430,6 +5517,7 @@ metrics:
     layer: core
     component: amf
     type: gauge
+    unit: messages
     meaning: Locally observed request messages awaiting a response
     labels: [node]
     source: NADOR's AMF sniffer (nador-images amf-sniffer), on N2
@@ -5441,6 +5529,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Observed PDU-session setup request messages
     labels: [node]
     use: rate(ngap_pdu_session_setup_requests_total[30s]) for events per second, increase(ngap_pdu_session_setup_requests_total[5m])
@@ -5454,6 +5543,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Observed setup response messages by parsed response-list outcome
     labels: [outcome]
     use: rate(ngap_pdu_session_setup_responses_total[30s]) for events per second, increase(ngap_pdu_session_setup_responses_total[5m])
@@ -5467,6 +5557,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Responses without one unambiguous locally observed request
     better: lower
     labels: [node]
@@ -5481,6 +5572,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Request messages missing the UE-pair or PDU-session identifiers needed for correlation
     better: lower
     labels: [node]
@@ -5495,6 +5587,7 @@ metrics:
     layer: core
     component: amf
     type: counter
+    unit: messages
     meaning: Response messages missing the UE-pair or PDU-session identifiers needed for correlation
     better: lower
     labels: [node]
@@ -5509,6 +5602,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: peers
     meaning: Active PFCP peers
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
@@ -5520,6 +5614,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: boolean
     meaning: One after PFCP capture initialization succeeds in this probe process
     better: higher
     labels: [node]
@@ -5532,6 +5627,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: exchanges
     meaning: Exactly correlated local PFCP Session Establishment exchanges by parsed Cause outcome
     labels: [outcome]
     use: rate(pfcp_session_establishment_completed_total[30s]) for events per second, increase(pfcp_session_establishment_completed_total[5m])
@@ -5545,6 +5641,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: errors
     meaning: Packet-processing exceptions in this probe
     better: lower
     labels: [node]
@@ -5574,6 +5671,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Locally observed requests without a response before the observation timeout
     better: lower
     labels: [node]
@@ -5600,6 +5698,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Requests overlapping an unresolved local peer/sequence pair
     better: lower
     labels: [node]
@@ -5614,6 +5713,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: messages
     meaning: Locally observed requests awaiting a response
     labels: [node]
     source: NADOR's SMF sniffer (nador-images smf-sniffer), on N4
@@ -5625,6 +5725,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Observed PFCP Session Establishment Request messages
     labels: [node]
     use: rate(pfcp_session_establishment_requests_total[30s]) for events per second, increase(pfcp_session_establishment_requests_total[5m])
@@ -5638,6 +5739,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Observed PFCP Session Establishment Response messages by parsed Cause outcome
     labels: [outcome]
     use: rate(pfcp_session_establishment_responses_total[30s]) for events per second, increase(pfcp_session_establishment_responses_total[5m])
@@ -5651,6 +5753,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Responses without one exact locally observed request
     better: lower
     labels: [node]
@@ -5665,6 +5768,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Requests without valid sequence and peer data for local correlation
     better: lower
     labels: [node]
@@ -5679,6 +5783,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Responses without valid sequence and peer data for local correlation
     better: lower
     labels: [node]
@@ -5693,6 +5798,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: sessions
     meaning: Active PFCP Sessions
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
@@ -5704,6 +5810,7 @@ metrics:
     layer: core
     component: amf
     type: gauge
+    unit: UEs
     meaning: RAN UEs
     source: Open5GS AMF's own metrics
     produced_by: a core target with metrics_port
@@ -5715,6 +5822,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv2C CreateSessionRequest messages
     use: rate(s5c_rx_createsession[30s]) for events per second, increase(s5c_rx_createsession[5m]) for a count
     source: Open5GS SMF's own metrics
@@ -5727,6 +5835,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv2C DeleteSessionRequest messages
     use: rate(s5c_rx_deletesession[30s]) for events per second, increase(s5c_rx_deletesession[5m]) for a count
     source: Open5GS SMF's own metrics
@@ -5739,6 +5848,7 @@ metrics:
     layer: core
     component: smf
     type: counter
+    unit: messages
     meaning: Received GTPv2C messages discarded due to parsing failure
     better: lower
     use: rate(s5c_rx_parse_failed[30s]) for events per second, increase(s5c_rx_parse_failed[5m]) for a count
@@ -5752,6 +5862,7 @@ metrics:
     layer: core
     component: smf
     type: gauge
+    unit: UEs
     meaning: Active User Equipments
     source: Open5GS SMF's own metrics
     produced_by: a core target with metrics_port
@@ -5795,6 +5906,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: samples
     meaning: Total number of dropped or invalid same-packet RTT samples
     better: lower
     labels: [reason, mode, direction]
@@ -5811,6 +5923,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: samples
     meaning: Total number of successfully paired same-packet RTT samples
     better: higher
     ue_labels: [imsi, ue_ip, slice, ran_ue_id, ue_id, teid]
@@ -5827,6 +5940,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: keys
     meaning: Current number of same-packet fingerprint keys kept in memory
     source: NADOR's packet pairer (nador-images packet-pairer)
     produced_by: e2e.rtt with packet_pairing
@@ -5839,6 +5953,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: samples
     meaning: Current number of pending same-packet samples kept in memory across all roles
     source: NADOR's packet pairer (nador-images packet-pairer)
     produced_by: e2e.rtt with packet_pairing
@@ -5919,6 +6034,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: observations
     meaning: Total number of TCP ACK observations that found no pending sample to match
     better: lower
     labels: [mode, probe_role]
@@ -5931,6 +6047,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: observations
     meaning: Total number of TCP ACK observations entering the userspace correlator
     labels: [mode, probe_role]
     use: rate(gtp_tcp_ack_observed_total[30s]) for events per second, increase(gtp_tcp_ack_observed_total[5m]) for a count
@@ -5942,6 +6059,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: observations
     meaning: Total number of TCP data observations entering the userspace correlator
     labels: [mode, probe_role]
     use: rate(gtp_tcp_data_observed_total[30s]) for events per second, increase(gtp_tcp_data_observed_total[5m]) for a count
@@ -5953,6 +6071,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: samples
     meaning: Total number of pending TCP samples evicted before a matching ACK arrived
     better: lower
     labels: [mode, probe_role, reason]
@@ -5985,6 +6104,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: ACKs
     meaning: Total number of TCP ACKs released by a retransmission, which the userspace correlator does not report as RTT
     labels: [mode, probe_role]
     use: rate(gtp_tcp_recovery_held_total[30s]) for events per second, increase(gtp_tcp_recovery_held_total[5m]) for a
@@ -5997,6 +6117,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: ranges
     meaning: Still-recent TCP sequence ranges evicted from the bounded history; not a retransmission count
     use: rate(gtp_tcp_repeat_history_evictions_total[30s]) for events per second, increase(gtp_tcp_repeat_history_evictions_total[5m])
       for a count
@@ -6008,6 +6129,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: packets
     meaning: TCP packets with the RST flag observed at this N3 anchor; not distinct failed connections
     use: rate(gtp_tcp_resets_observed_total[30s]) for events per second, increase(gtp_tcp_resets_observed_total[5m]) for
       a count
@@ -6019,6 +6141,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: ranges
     meaning: Repeated exact TCP data ranges observed at this N3 anchor; not endpoint retransmission or packet-loss counts
     better: lower
     use: rate(gtp_tcp_retransmission_candidates_total[30s]) for events per second, increase(gtp_tcp_retransmission_candidates_total[5m])
@@ -6031,6 +6154,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: samples
     meaning: Total number of TCP RTT samples emitted by the userspace correlator
     labels: [mode, probe_role]
     use: rate(gtp_tcp_rtt_emitted_total[30s]) for events per second, increase(gtp_tcp_rtt_emitted_total[5m]) for a count
@@ -6055,6 +6179,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: events
     meaning: Total number of optional latency match debug events observed by the exporter
     caveats:
     - 'Exported only with e2e.rtt debug, once the probe has seen a match-debug event: absent otherwise'
@@ -6068,6 +6193,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: samples
     meaning: Round-trip time samples the latency probe measured
     ue_labels: [imsi, ue_ip, slice, ran_ue_id, ue_id, teid]
     labels: [gnb_id, kind, mode, probe_role, teid_direction]
@@ -6081,6 +6207,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: samples
     meaning: Samples lost between the probe's eBPF program and its exporter (perf buffer full)
     better: lower
     caveats:
@@ -6152,6 +6279,7 @@ metrics:
     layer: user_plane
     component: upf
     type: counter
+    unit: packets
     meaning: Inner IP packets per tunnel, counted once from first fragments
     ue_labels: [imsi, ue_ip, slice, teid, session_key]
     labels: [direction, gnb_id, outer_dst_ip, probe_role, smf_seid, upf_pfcp_ip, upf_seid]
@@ -6420,6 +6548,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: errors
     meaning: Probe errors by local operation
     better: lower
     labels: [anchor, operation]
@@ -6433,6 +6562,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: boolean
     meaning: One when all configured path counters were read in the latest collection
     better: higher
     labels: [anchor]
@@ -6457,6 +6587,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: boolean
     meaning: One when the AF_PACKET GTP-U observer is active
     labels: [anchor]
     source: NADOR's user-plane path probe (nador-images user-plane-path)
@@ -6478,6 +6609,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: counter
+    unit: packets
     meaning: N3 GTP-U packets seen by the local raw-socket observer
     labels: [anchor, direction]
     use: rate(user_plane_probe_gtpu_packets_total[30s]) for events per second, increase(user_plane_probe_gtpu_packets_total[5m])
@@ -6490,6 +6622,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: boolean
     meaning: One after the local observer has seen a valid GTP-U packet
     labels: [anchor]
     source: NADOR's user-plane path probe (nador-images user-plane-path)
@@ -6500,6 +6633,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: boolean
     meaning: One when the resolved interface is present in /proc/net/dev
     labels: [anchor, path]
     source: NADOR's user-plane path probe (nador-images user-plane-path)
@@ -6521,6 +6655,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: packets
     meaning: Kernel receive-drop counter for the resolved interface
     better: lower
     labels: [anchor, path]
@@ -6532,6 +6667,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: packets
     meaning: Kernel receive-error counter for the resolved interface
     better: lower
     labels: [anchor, path]
@@ -6543,6 +6679,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: packets
     meaning: Kernel receive-packet counter for the resolved interface
     labels: [anchor, path]
     source: NADOR's user-plane path probe (nador-images user-plane-path)
@@ -6564,6 +6701,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: packets
     meaning: Kernel transmit-drop counter for the resolved interface
     better: lower
     labels: [anchor, path]
@@ -6575,6 +6713,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: packets
     meaning: Kernel transmit-error counter for the resolved interface
     better: lower
     labels: [anchor, path]
@@ -6586,6 +6725,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: packets
     meaning: Kernel transmit-packet counter for the resolved interface
     labels: [anchor, path]
     source: NADOR's user-plane path probe (nador-images user-plane-path)
@@ -6607,6 +6747,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: boolean
     meaning: One after valid GTP-U was observed on the selected N3 interface
     better: higher
     labels: [anchor, path]
@@ -6618,6 +6759,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: info
     meaning: Resolved interface and local discovery method for a path
     labels: [anchor, path, interface, source]
     source: NADOR's user-plane path probe (nador-images user-plane-path)
@@ -6628,6 +6770,7 @@ metrics:
     kind: probe
     layer: user_plane
     type: gauge
+    unit: boolean
     meaning: One when a path interface candidate was selected locally; it may be unconfirmed
     better: higher
     labels: [anchor, path]
@@ -6639,6 +6782,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: info
     meaning: Current UE to PFCP session mapping
     ue_labels: [imsi, ue_ip, slice_id, session_key]
     labels: [gnb_id, smf_pfcp_ip, smf_seid, upf_pfcp_ip, upf_seid]
@@ -6650,6 +6794,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: info
     meaning: 'One series per UE seen by the RNTI mapper, always 1: its labels name the UE (ue_name, imsi) behind an RNTI
       of a RAN component and cell'
     ue_labels: [imsi, rnti, pci, ran_ue_id, ue_name]
@@ -6663,6 +6808,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: boolean
     meaning: One when another metrics collection was already running
     source: NADOR's UE mapper API (nador-images ue-mapper)
     produced_by: core.ue_mapper_coverage
@@ -6682,6 +6828,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: boolean
     meaning: One when the bounded context scan completed; not mapping freshness
     better: higher
     source: NADOR's UE mapper API (nador-images ue-mapper)
@@ -6692,6 +6839,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: contexts
     meaning: Stored contexts missing a field or referenced TEID hash; not network failures
     ue_labels: [slice]
     labels: [field]
@@ -6703,6 +6851,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: records
     meaning: Total stored ran:* records; not registered UEs or PDU sessions
     source: NADOR's UE mapper API (nador-images ue-mapper)
     produced_by: core.ue_mapper_coverage
@@ -6712,6 +6861,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: records
     meaning: Stored ran:* records grouped by observed slice
     ue_labels: [slice]
     source: NADOR's UE mapper API (nador-images ue-mapper)
@@ -6722,6 +6872,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: UEs
     meaning: Distinct IMSIs in stored contexts per slice; not verified active UEs
     ue_labels: [slice]
     source: NADOR's UE mapper API (nador-images ue-mapper)
@@ -6732,6 +6883,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: contexts
     meaning: Stored contexts with UL and DL TEID values
     ue_labels: [slice]
     source: NADOR's UE mapper API (nador-images ue-mapper)
@@ -6742,6 +6894,7 @@ metrics:
     kind: computed
     layer: ue_identity
     type: gauge
+    unit: boolean
     meaning: Redis operations succeeded during this collection; zero also when busy
     better: higher
     source: NADOR's UE mapper API (nador-images ue-mapper)
@@ -6752,6 +6905,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: boolean
     meaning: Successful collection, not absence of faults
     better: higher
     labels: [node, collector]
@@ -6763,6 +6917,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: boolean
     meaning: Last polling attempt completed
     better: higher
     source: NADOR's host probes (nador-images extended-node)
@@ -6783,6 +6938,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: observations
     meaning: Cumulative node tracepoint observations since probe start, numeric kernel-local codes; not all packet loss
     labels: [node, reason_code]
     source: NADOR's drops probe (nador-images extended-node)
@@ -6793,6 +6949,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: boolean
     meaning: Observation available without detected tracing gaps; not proof of no unobserved loss
     labels: [node, source]
     source: NADOR's drops probe (nador-images extended-node)
@@ -6803,6 +6960,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: events
     meaning: Cumulative diagnostic counts since probe start
     labels: [node, source, diagnostic]
     source: NADOR's drops probe (nador-images extended-node)
@@ -6813,6 +6971,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: state
     meaning: Kernel source capability and coverage state
     labels: [node, source, state]
     source: NADOR's drops probe (nador-images extended-node)
@@ -6823,6 +6982,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: samples
     meaning: Bounded kernel stack IDs without symbol or causal interpretation
     caveats:
     - 'Never exported by NADOR 1.2.0: the CPU probe fills it only with its off_cpu option, which no profile metric turns
@@ -6840,6 +7000,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: intervals
     meaning: Completed off-CPU intervals over currently tracked task generations
     caveats:
     - 'Never exported by NADOR 1.2.0: the CPU probe fills it only with its off_cpu option, which no profile metric turns
@@ -6856,6 +7017,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: seconds
     meaning: Completed off-CPU durations over currently tracked task generations; can decrease when tasks exit
     caveats:
     - 'Never exported by NADOR 1.2.0: the CPU probe fills it only with its off_cpu option, which no profile metric turns
@@ -6872,6 +7034,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: seconds
     meaning: Runnable wait over currently live threads; can decrease on exit
     source: NADOR's CPU probe (nador-images extended-node)
     produced_by: host.scheduler_wait
@@ -6884,6 +7047,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: seconds
     meaning: Runtime summed over currently live threads
     source: NADOR's CPU probe (nador-images extended-node)
     produced_by: host.scheduler_wait
@@ -6896,6 +7060,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: ratio
     meaning: Fraction of discovered processes successfully read
     source: NADOR's CPU probe (nador-images extended-node)
     produced_by: host.scheduler_wait
@@ -6908,6 +7073,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: threads
     meaning: Live threads with readable schedstat
     source: NADOR's CPU probe (nador-images extended-node)
     produced_by: host.scheduler_wait
@@ -6920,6 +7086,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: observations
     meaning: Observed skb free reasons in this polling window; namespace attribution is not causal NF attribution
     better: lower
     labels: [node, namespace, pod, component, netns_inode, ifindex, reason_code, location, ownership, ownership_reason]
@@ -6931,6 +7098,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: state
     meaning: Feature capability state; unavailable is not zero traffic
     source: NADOR's TCP probe (nador-images extended-node)
     produced_by: host.socket_counters, host.tcp_flows
@@ -6943,6 +7111,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: observations
     meaning: Worker-local observations; reset on worker replacement
     source: NADOR's TCP probe (nador-images extended-node)
     produced_by: host.socket_counters, host.tcp_flows
@@ -6968,6 +7137,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: boolean
     meaning: Worker snapshot fresh and alive; not proof of TCP traffic
     source: NADOR's TCP probe (nador-images extended-node)
     produced_by: host.socket_counters, host.tcp_flows
@@ -6980,6 +7150,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: sources
     meaning: Sources omitted by capture_limit after target filter
     source: NADOR's TCP probe (nador-images extended-node)
     produced_by: host.socket_counters, host.tcp_flows
@@ -6992,6 +7163,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: segments
     meaning: Kernel socket lifetime total retransmissions snapshot; not path loss
     better: lower
     source: NADOR's TCP probe (nador-images extended-node)
@@ -7042,6 +7214,7 @@ metrics:
     kind: probe
     layer: host
     type: counter
+    unit: packets
     meaning: Software qdisc drops since qdisc creation; not per-UE or end-to-end loss
     better: lower
     use: rate(nador_qdisc_dropped_packets_total[30s]) for events per second, increase(nador_qdisc_dropped_packets_total[5m])
@@ -7054,6 +7227,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: boolean
     meaning: Kernel sched_schedstats enabled; absent is unknown
     labels: [node]
     source: NADOR's CPU probe (nador-images extended-node)
@@ -7064,6 +7238,7 @@ metrics:
     kind: probe
     layer: host
     type: gauge
+    unit: count
     meaning: Cumulative TCP netns counters, not GTP-U tunnel RTT
     source: NADOR's TCP probe (nador-images extended-node)
     produced_by: host.socket_counters, host.tcp_flows
@@ -7073,6 +7248,7 @@ metrics:
     kind: probe
     layer: monitoring
     type: gauge
+    unit: boolean
     meaning: All returned event timestamps within the configured bound
     labels: [signal]
     source: NADOR's measurement-quality probe (nador-images extended-service)
@@ -7083,6 +7259,7 @@ metrics:
     kind: probe
     layer: monitoring
     type: gauge
+    unit: boolean
     meaning: Nonempty response and all values finite
     labels: [signal]
     source: NADOR's measurement-quality probe (nador-images extended-service)
@@ -7093,6 +7270,7 @@ metrics:
     kind: probe
     layer: monitoring
     type: gauge
+    unit: boolean
     meaning: Prometheus query succeeded; not signal validity
     better: higher
     labels: [signal]
@@ -7104,6 +7282,7 @@ metrics:
     kind: probe
     layer: monitoring
     type: gauge
+    unit: series
     meaning: Series returned by the instant query
     labels: [signal]
     source: NADOR's measurement-quality probe (nador-images extended-service)
@@ -7114,6 +7293,7 @@ metrics:
     kind: probe
     layer: monitoring
     type: gauge
+    unit: boolean
     meaning: One while the collector is connected to OCUDU's metrics websocket
     better: higher
     labels: [ran_component, ran_role]
