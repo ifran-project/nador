@@ -21,6 +21,10 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
   `tcp_recovery_held_hz_30s`.
 
 ### Changed
+- Every metric of the registry has a `unit`. The 180 that had none (CQI, MCS, rank, counters, booleans...) now say
+  what they count or that they are an `index`, an `identifier`, a `boolean`, an `info` series (always 1) or a `state`
+  code, so that a missing unit is no longer mistaken for a unitless value. `fivegs_amffunction_rm_regtime` says
+  `unknown`: Open5GS 2.8.0 declares it but never observes it.
 - `ExperimentRun` writes its samples to `prometheus_timeseries.csv.gz`, a gzip-compressed CSV, instead of
   `prometheus_timeseries.csv`. Each row repeats its series' labels (`metric_json`), which compress about 100 times:
   a 4-minute run with `record_registry_metrics` wrote 2.4 GB before. The file is still a CSV: `zcat` and pandas
