@@ -1,84 +1,84 @@
 {
   "images": {
-    "controller": "ghcr.io/ifran-project/nador-controller:sha-5f0419b0abf8a307f6c79c992c4e6c90f578aaf2@sha256:7a21c2876770ff3f6e4c1682c5853d33b49554fc27aeeabeb99efe11fb18145d",
-    "rtt_probe": "ghcr.io/ifran-project/ebpf-latency-probe:sha-544d3c067ba364b7b365ddcd3f7c58ea75733e55@sha256:b53e1f7dd639224e2bbbd847a09713bfe196d99170f09fa7b0cb7a907b774df0",
-    "throughput_probe": "ghcr.io/ifran-project/nador-throughput-probe:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:3ac5cc3f89217a56d9d2516620a3a10093234f0f8e39de193143062dbb235bbc",
-    "path_probe": "ghcr.io/ifran-project/nador-user-plane-path:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:7291cd933dc46f0d7f3857d3e1b4e9616c5ab238237a5655287cd27c2693ef90",
-    "one_way_probe": "ghcr.io/ifran-project/nador-n3-oneway:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:20079ce5644fd745cea60c42781e716d8aa4a53ece64713b3ab092e0b8da18d8",
-    "amf_sniffer": "ghcr.io/ifran-project/amf-sniffer:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:babb34f2fe58018dd55c467470557bc2e367c52d91b4f3053f404385d138942a",
-    "smf_sniffer": "ghcr.io/ifran-project/smf-sniffer:sha-31ae8684d6b22a5974ba191daac886bd0ad45b80@sha256:4eb53d682258517682a01a8e55d5fac81a1353386b9c333c0d0d420da28b81eb",
-    "ue_mapper": "ghcr.io/ifran-project/ue_mapper_api:sha-4968066615fcb0db2f395856a6bff2ed87f52890@sha256:e8c0318f972b2a2a5866dca5b0de886efeb9a2a4320b1cffbd5eed05c3d03e77",
-    "packet_pairer": "ghcr.io/ifran-project/packet-pairer:sha-d6cf1dcb7ef5d08c890dd31efd587543666d8a19@sha256:8fb51f9b7fbd7cee111016e196adc27f7e787e9db9e23282f87f25b7d65d5289",
-    "kpi_calculator_oai": "ghcr.io/ifran-project/kpi-calculator-oai:sha-4968066615fcb0db2f395856a6bff2ed87f52890@sha256:e2ebf85566fae02ab12bf20f9ad4ee304d9d0ebe0e1853f4001614339e232efe",
+    "controller": "ghcr.io/ifran-project/nador-controller:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:8e0dd61267f9aa4c57bb7644f407244d4a82dc2e08031bd25761f569d31ec40a",
+    "rtt_probe": "ghcr.io/ifran-project/ebpf-latency-probe:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:62f27a2828b8876b4676a7020bb05abc2ebc5d043db14977bb2a584f75af00b9",
+    "throughput_probe": "ghcr.io/ifran-project/nador-throughput-probe:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:e7e81e27ebbc15e63316a97d85023fed161412edbef62d51586cf36db43399db",
+    "path_probe": "ghcr.io/ifran-project/nador-user-plane-path:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:39ec96a9c9c9c9e5376411de1997dda55554bc25b83d894b1416149655cad758",
+    "one_way_probe": "ghcr.io/ifran-project/nador-n3-oneway:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:2424bae6b3c1a7768b5dc7ac0d0a13954e79ace3bedc4cc05ec8e300ec3ddb99",
+    "amf_sniffer": "ghcr.io/ifran-project/amf-sniffer:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:d97a7be1ab80213a0e776ebabb9f5cb01ecbd1a94487a32f5d02ff45b0827c50",
+    "smf_sniffer": "ghcr.io/ifran-project/smf-sniffer:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:98c7c345bda47c486d4004ddec81a9fe10093472ec3721ee28483d3703d0a3ea",
+    "ue_mapper": "ghcr.io/ifran-project/ue_mapper_api:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:f856f7e199b93877a7216155276e9942c3cfde36cf3fb70b7fe7575a8c202cb5",
+    "packet_pairer": "ghcr.io/ifran-project/packet-pairer:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:7182ccbbdc61462d74c66658fb8b3a6b1c55f858ccebd0e2ae47cc45c529700a",
+    "kpi_calculator_oai": "ghcr.io/ifran-project/kpi-calculator-oai:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:e7f91957f64cd9a9c970875529ddbf0ee2a9210c5c47f93a8b237fdecba5c608",
     "cpu_probe": "ghcr.io/ifran-project/nador-probe-cpu@sha256:d76b479f156f43c30f57012f8b8f9d42b6d6114cf03bcf4d99da3d3cae63c77d",
     "drops_probe": "ghcr.io/ifran-project/nador-probe-drops@sha256:1d0482292e38b9115fb8f3f2ca3f11ccdaa921256fceff6c716b2598d3f2d3ff",
     "queueing_probe": "ghcr.io/ifran-project/nador-probe-queueing@sha256:8323fba56ea9974eebe7ce34e7c5302650e85c9fd946526ae3e405f38872c42c",
     "tcp_probe": "ghcr.io/ifran-project/nador-probe-tcp@sha256:d39ccd2d3a65c41abfbb58142fc819ac89893dc6d7e3b80c656a1b1400a9979d",
     "split_signaling_probe": "ghcr.io/ifran-project/nador-probe-split-signaling@sha256:73fb389d527ea11f8c3fff4cdd1b8b188d3ebb57cbf7f22f62a7265719b645ff",
     "measurement_quality_probe": "ghcr.io/ifran-project/nador-probe-measurement-quality@sha256:6b236865c8bd1c4da5b58e9a08cd7b07845a7a8b11901562396caa45ff09ae5e",
-    "rnti_mapper": "ghcr.io/ifran-project/nador-rnti-mapper:sha-4968066615fcb0db2f395856a6bff2ed87f52890@sha256:df23ccf1703c7b6b3d44f02a07ec02c35c8ce69c1b002e3e44180652e3e2497c",
-    "oai_gnb_metrics_parser": "ghcr.io/ifran-project/oai-gnb-metrics-parser:sha-94beb6b3702d8db4d6fa58e97bdee4e93184ed74@sha256:60dbce9ef6d296bf8d89fca167326ef1976ffdd33ddaf8d7dd583a1e61fbae61"
+    "rnti_mapper": "ghcr.io/ifran-project/nador-rnti-mapper:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:7fe68e7c0f5f53b1241dddb99bfb060ed79cab181324215910df129fd4569562",
+    "oai_gnb_metrics_parser": "ghcr.io/ifran-project/oai-gnb-metrics-parser:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:5b8e8e82dca1655f05cc4f77a88050e66920c8a67837753d7756c94439b2df07"
   },
   "builds": {
     "amf-sniffer": {
-      "digest": "sha256:babb34f2fe58018dd55c467470557bc2e367c52d91b4f3053f404385d138942a",
+      "digest": "sha256:d97a7be1ab80213a0e776ebabb9f5cb01ecbd1a94487a32f5d02ff45b0827c50",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "kpi-calculator-oai": {
-      "digest": "sha256:e2ebf85566fae02ab12bf20f9ad4ee304d9d0ebe0e1853f4001614339e232efe",
+      "digest": "sha256:e7f91957f64cd9a9c970875529ddbf0ee2a9210c5c47f93a8b237fdecba5c608",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "4968066615fcb0db2f395856a6bff2ed87f52890",
-      "source_change": "Merge pull request #21 from ifran-project/mappers-sigterm"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "latency-probe": {
-      "digest": "sha256:b53e1f7dd639224e2bbbd847a09713bfe196d99170f09fa7b0cb7a907b774df0",
+      "digest": "sha256:62f27a2828b8876b4676a7020bb05abc2ebc5d043db14977bb2a584f75af00b9",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "544d3c067ba364b7b365ddcd3f7c58ea75733e55",
-      "source_change": "Merge pull request #22 from ifran-project/rtt-loss-recovery"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "packet-pairer": {
-      "digest": "sha256:8fb51f9b7fbd7cee111016e196adc27f7e787e9db9e23282f87f25b7d65d5289",
+      "digest": "sha256:7182ccbbdc61462d74c66658fb8b3a6b1c55f858ccebd0e2ae47cc45c529700a",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "d6cf1dcb7ef5d08c890dd31efd587543666d8a19",
-      "source_change": "Merge pull request #18 from ifran-project/packet-pairer-port"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "smf-sniffer": {
-      "digest": "sha256:4eb53d682258517682a01a8e55d5fac81a1353386b9c333c0d0d420da28b81eb",
+      "digest": "sha256:98c7c345bda47c486d4004ddec81a9fe10093472ec3721ee28483d3703d0a3ea",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "throughput-probe": {
-      "digest": "sha256:3ac5cc3f89217a56d9d2516620a3a10093234f0f8e39de193143062dbb235bbc",
+      "digest": "sha256:e7e81e27ebbc15e63316a97d85023fed161412edbef62d51586cf36db43399db",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "ue-mapper": {
-      "digest": "sha256:e8c0318f972b2a2a5866dca5b0de886efeb9a2a4320b1cffbd5eed05c3d03e77",
+      "digest": "sha256:f856f7e199b93877a7216155276e9942c3cfde36cf3fb70b7fe7575a8c202cb5",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "4968066615fcb0db2f395856a6bff2ed87f52890",
-      "source_change": "Merge pull request #21 from ifran-project/mappers-sigterm"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "external-controller": {
-      "digest": "sha256:7a21c2876770ff3f6e4c1682c5853d33b49554fc27aeeabeb99efe11fb18145d",
+      "digest": "sha256:8e0dd61267f9aa4c57bb7644f407244d4a82dc2e08031bd25761f569d31ec40a",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "5f0419b0abf8a307f6c79c992c4e6c90f578aaf2",
-      "source_change": "Merge pull request #19 from ifran-project/rtt-debug"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "n3-oneway": {
-      "digest": "sha256:20079ce5644fd745cea60c42781e716d8aa4a53ece64713b3ab092e0b8da18d8",
+      "digest": "sha256:2424bae6b3c1a7768b5dc7ac0d0a13954e79ace3bedc4cc05ec8e300ec3ddb99",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "user-plane-path": {
-      "digest": "sha256:7291cd933dc46f0d7f3857d3e1b4e9616c5ab238237a5655287cd27c2693ef90",
+      "digest": "sha256:39ec96a9c9c9c9e5376411de1997dda55554bc25b83d894b1416149655cad758",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "31ae8684d6b22a5974ba191daac886bd0ad45b80",
-      "source_change": "Merge pull request #16 from ifran-project/commit-tags"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "probe-cpu": {
       "digest": "sha256:d76b479f156f43c30f57012f8b8f9d42b6d6114cf03bcf4d99da3d3cae63c77d",
@@ -111,16 +111,16 @@
       "source_commit": "b98fe91553736024ed140cc6677da7d72a0e5715"
     },
     "rnti-mapper": {
-      "digest": "sha256:df23ccf1703c7b6b3d44f02a07ec02c35c8ce69c1b002e3e44180652e3e2497c",
+      "digest": "sha256:7fe68e7c0f5f53b1241dddb99bfb060ed79cab181324215910df129fd4569562",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "4968066615fcb0db2f395856a6bff2ed87f52890",
-      "source_change": "Merge pull request #21 from ifran-project/mappers-sigterm"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "oai-gnb-metrics-parser": {
-      "digest": "sha256:60dbce9ef6d296bf8d89fca167326ef1976ffdd33ddaf8d7dd583a1e61fbae61",
+      "digest": "sha256:5b8e8e82dca1655f05cc4f77a88050e66920c8a67837753d7756c94439b2df07",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "94beb6b3702d8db4d6fa58e97bdee4e93184ed74",
-      "source_change": "Merge pull request #15 from ifran-project/oai-parser-fixes"
+      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
+      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     }
   }
 }
