@@ -75,7 +75,8 @@ Both write the same **CSV v3.1** format (`csi_per_rb.csv`):
 - a JSON header that declares the columns, the granularity and the format version;
 - one row per SRS occasion, UE, receive antenna, SRS port and RB: `frame, slot, rnti, ant_rx, port_tx, rb, real,
   imag` (plus `sc` in subcarrier granularity);
-- a `# TIMESTAMP:` marker in UTC (1 s resolution) at each flush: it closes the batch of rows written before it;
+- a `# TIMESTAMP:` marker in UTC (1 s resolution) at each flush, written before the rows of the batch: the rows that
+  follow it were measured since the previous marker;
 - a `# DROPPED: n` line when the buffer overflowed: lost rows are counted, never silent.
 
 The logger options are environment variables read when the gNB starts; NADOR sets them from the profile:
@@ -160,8 +161,9 @@ findings (SRS period, missed occasions, gaps, frequency-selective channels) and 
   PUCCH), so the ZMQ setups with srsUE give no CSI.
 - **One SRS port with OCUDU.** A UE configured with 2 SRS ports (`maxNumberSRS-PortsPerResource`) is not logged yet,
   with a warning.
-- **Relative values.** The amplitude depends on the UE power control, and the linear phase due to the timing offset
-  is removed (the hooks are after the TA compensation): the values are relative, not an absolute path loss.
+- **Relative values.** The amplitude depends on the UE power control: the values are relative, not an absolute path
+  loss. The linear phase due to the timing offset is removed by OCUDU (hook after the TA compensation), but kept by
+  OAI: the visualizer estimates it (delay) and removes it.
 - **Time resolution.** One sample per SRS period (20 to 80 ms in the examples); a shorter period costs uplink
   resources and log volume. The time markers have a 1 s resolution, at each 5 s flush.
 - **Volume.** With real radios the file grows by several MB/s (about 5.5 MB/s observed with 3 UEs on a 100 MHz
