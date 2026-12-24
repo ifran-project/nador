@@ -1,4 +1,4 @@
-"""Live CSI view (streamer + Streamlit visualizer v9.0) on a node other than the gNB node."""
+"""Live CSI view (streamer + Streamlit visualizer v9.1) on a node other than the gNB node."""
 
 import atexit
 import os
@@ -66,7 +66,7 @@ class CsiLiveView:
         refresh_s: int = 10,
         max_mb: int = 1024,
         visualizer_src: str = "",
-        visualizer_ref: str = "csi-v3.1",
+        visualizer_ref: str = "main",
         cpu_list: str = "",
     ) -> None:
         source = CsiCollector(manager, component)  # same checks: CSI enabled, gNB node known
