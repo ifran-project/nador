@@ -5,6 +5,11 @@ __pycache__/
 *.egg-info/
 .DS_Store
 .vscode/
+
+# Secrets (R2Lab password), and the editor backups that would copy them (.env~).
+.env
+*~
+
 .ansible/
 .jupyter/
 .ipynb_checkpoints/
