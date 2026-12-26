@@ -4,7 +4,7 @@
     "rtt_probe": "ghcr.io/ifran-project/ebpf-latency-probe:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:62f27a2828b8876b4676a7020bb05abc2ebc5d043db14977bb2a584f75af00b9",
     "throughput_probe": "ghcr.io/ifran-project/nador-throughput-probe:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:e7e81e27ebbc15e63316a97d85023fed161412edbef62d51586cf36db43399db",
     "path_probe": "ghcr.io/ifran-project/nador-user-plane-path:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:39ec96a9c9c9c9e5376411de1997dda55554bc25b83d894b1416149655cad758",
-    "one_way_probe": "ghcr.io/ifran-project/nador-n3-oneway:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:2424bae6b3c1a7768b5dc7ac0d0a13954e79ace3bedc4cc05ec8e300ec3ddb99",
+    "one_way_probe": "ghcr.io/ifran-project/nador-n3-oneway:sha-55bcc448c850e8aeb5b301a95b186a446685dec7@sha256:7263bb16ab5d2da7042037f7e7bf792091730f91ff35845a7002cdc9d1656648",
     "amf_sniffer": "ghcr.io/ifran-project/amf-sniffer:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:d97a7be1ab80213a0e776ebabb9f5cb01ecbd1a94487a32f5d02ff45b0827c50",
     "smf_sniffer": "ghcr.io/ifran-project/smf-sniffer:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:98c7c345bda47c486d4004ddec81a9fe10093472ec3721ee28483d3703d0a3ea",
     "ue_mapper": "ghcr.io/ifran-project/ue_mapper_api:sha-a9bf7e1fb4a418da173201768e6359ee9c62636b@sha256:f856f7e199b93877a7216155276e9942c3cfde36cf3fb70b7fe7575a8c202cb5",
@@ -69,10 +69,10 @@
       "source_change": "Merge pull request #23 from ifran-project/n2-scope"
     },
     "n3-oneway": {
-      "digest": "sha256:2424bae6b3c1a7768b5dc7ac0d0a13954e79ace3bedc4cc05ec8e300ec3ddb99",
+      "digest": "sha256:7263bb16ab5d2da7042037f7e7bf792091730f91ff35845a7002cdc9d1656648",
       "source_repository": "ifran-project/nador-images",
-      "source_commit": "a9bf7e1fb4a418da173201768e6359ee9c62636b",
-      "source_change": "Merge pull request #23 from ifran-project/n2-scope"
+      "source_commit": "55bcc448c850e8aeb5b301a95b186a446685dec7",
+      "source_change": "Merge pull request #24 from ifran-project/n3-clock-precision"
     },
     "user-plane-path": {
       "digest": "sha256:39ec96a9c9c9c9e5376411de1997dda55554bc25b83d894b1416149655cad758",
