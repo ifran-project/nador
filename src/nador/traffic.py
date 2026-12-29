@@ -4,6 +4,7 @@
 iperf = await Iperf.setup(ue, server="node4", interface="oaitun_ue1", clients=["sim_ue", "sim_ue2"])
 await iperf.serve(5201)
 report = await iperf.client("sim_ue", "downlink", 20, 5201)
+report = await iperf.run("sim_ue", "downlink", 20, "-P", "4")  # any iperf3 client options, here 4 streams
 ```
 
 ``clients`` are UE containers when the manager is an IFRAN ``UEManagement``, or UE machines
@@ -98,10 +99,11 @@ class Iperf:
         )
 
     async def client(
-        self, client: str, direction: Literal["uplink", "downlink"], duration: int, port: int
+        self, client: str, direction: Literal["uplink", "downlink"], duration: int, port: int, *options: str
     ) -> dict[str, Any]:
         """Run the UE side for ``duration`` seconds and return iperf3's JSON report.
 
+        ``options`` are more iperf3 client options, such as ``"-P", "4"``; without them, the test is one TCP stream.
         A failed test returns a report with an ``error`` key, so it can be saved before you act on it.
         """
         if direction not in ("uplink", "downlink"):
@@ -117,6 +119,7 @@ class Iperf:
                     *("-p", str(port), "-t", str(duration), "--connect-timeout", "10000"),
                     *("-J", "--get-server-output", "--logfile", report),
                     *(["-R"] if direction == "downlink" else []),
+                    *options,
                 ],
                 [client],
             )
@@ -126,8 +129,10 @@ class Iperf:
         except (RuntimeError, json.JSONDecodeError) as exc:
             return {"error": f"iperf3 left no report: {exc}"}
 
-    async def run(self, client: str, direction: Literal["uplink", "downlink"], duration: int) -> dict[str, Any]:
+    async def run(
+        self, client: str, direction: Literal["uplink", "downlink"], duration: int, *options: str
+    ) -> dict[str, Any]:
         """Start a server on a fresh port, then run the client against it."""
         port = next(PORTS)  # not used by the last 99 run() calls of any Iperf
         await self.serve(port)
-        return await self.client(client, direction, duration, port)
+        return await self.client(client, direction, duration, port, *options)

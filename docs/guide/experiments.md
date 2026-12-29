@@ -114,6 +114,7 @@ async with ExperimentRun("results/run3", monitoring=monitoring) as run:
 
 `iperf.run` starts a one-shot server on a fresh port and runs the UE side; `iperf.serve(port)` and
 `iperf.client(ue, direction, seconds, port)` do the two halves separately, for several UEs at once.
+Both take more iperf3 options at the end: `iperf.run("sim_ue", "downlink", 20, "-P", "4")` uses four streams.
 Each returns iperf3's JSON report; a failed test returns the report with iperf's `error`, so it can
 be saved before acting on it. `nador.artifacts.iperf_summary("results/run3")` prints one line per
 saved report: sent and received throughput and retransmissions, or the error.

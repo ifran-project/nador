@@ -145,6 +145,15 @@ async def test_run_starts_a_server_on_a_fresh_port_then_the_client(server):
     assert first["command"][first["command"].index("-B") + 1] == "10.45.0.2"
 
 
+async def test_more_iperf3_options_reach_the_client(server):
+    ue = Containers({"sim_ue": "10.45.0.2"})
+    iperf = await traffic.Iperf.setup(ue, server="node4", interface="oaitun_ue1", clients=["sim_ue"])
+    plain = (await iperf.client("sim_ue", "uplink", 5, 5201))["command"]
+    udp = (await iperf.client("sim_ue", "uplink", 5, 5201, "-u", "-b", "50M"))["command"]
+    assert udp == [*plain, "-u", "-b", "50M"]
+    assert (await iperf.run("sim_ue", "downlink", 5, "-P", "4"))["command"][-3:] == ["-R", "-P", "4"]
+
+
 async def test_a_failed_test_still_returns_its_report(server):
     ue = Containers({"sim_ue": "10.45.0.2"}, iperf_error="unable to connect to server: Connection refused")
     iperf = await traffic.Iperf.setup(ue, server="node4", interface="tun", clients=["sim_ue"])

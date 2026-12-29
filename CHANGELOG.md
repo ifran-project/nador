@@ -9,6 +9,8 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
 ## [Unreleased]
 
 ### Added
+- `Iperf.run` and `Iperf.client` take more iperf3 client options, such as `"-P", "4"` for four streams or
+  `"-u", "-b", "50M"` for UDP at a fixed rate. Without them, the test is one TCP stream as before.
 - `ExperimentRun.add_section(name, start, end)` records a section timed elsewhere, such as an iperf3 test from its
   own report: without the seconds spent starting it and reading its report on the UE, which made a 20 s test's
   section last about 30 s.
