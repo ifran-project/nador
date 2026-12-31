@@ -276,11 +276,22 @@ def test_the_logger_image_is_built_from_the_same_oai_tag():
 
 
 def test_the_ocudu_logger_image_of_the_radio_variant():
+    managed, config = ran(network(ran="ocudu"))
+    gnb = managed.deployment_model.ran.components["gnb"]
+    gnb.image = image("registry.gitlab.com/ocudu/ocudu/images/gnb-uhd:ubuntu-24.04-avx2-20261001_920f88c7-stable")
+    configure_csi(managed, config)
+    assert gnb.image == image("docker.io/r2labuser/ocudu-gnb-csi:release_26_10-uhd")
+
+
+def test_an_ocudu_du_logs_with_a_benetel_ru_only():
     managed, config = ran(network(ran="ocudu", layout="cu-du"))
     du = managed.deployment_model.ran.components["du"]
     du.image = image("registry.gitlab.com/ocudu/ocudu/images/du-uhd:ubuntu-24.04-avx2-20261001_920f88c7-stable")
+    with pytest.raises(ValueError, match="du: no OCUDU CSI image known for .*du-uhd.* only with a Benetel RU"):
+        configure_csi(managed, config)
+    du.image = image("registry.gitlab.com/ocudu/ocudu/images/du-dpdk:ubuntu-24.04-avx2-20261001_920f88c7-stable")
     configure_csi(managed, config)
-    assert du.image == image("docker.io/r2labuser/ocudu-du-csi:release_26_10-uhd")
+    assert du.image == image("docker.io/r2labuser/ocudu-du-csi:release_26_10")
 
 
 def test_an_image_without_a_logger_build_is_refused():

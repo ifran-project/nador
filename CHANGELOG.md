@@ -37,6 +37,7 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
   `query` column is gone, also from the CSVs under `by_window/`). With `record_registry_metrics` it was half of the
   CSV, since a registry query names every metric of its group.
 - `load_run` and the split by window read both formats: runs recorded before keep working.
+- `csi` on an OCUDU DU with a USRP is refused before deployment: its CSI image is not published.
 
 ### Fixed
 - CSI guide: a time marker precedes the rows of its batch, and OAI keeps the phase slope of the timing offset.

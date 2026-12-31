@@ -134,6 +134,9 @@ not change them. Their names and tags are in
 To use another CSI image without changing NADOR, set it as the component's `image` in the deployment model: with `csi`
 on, NADOR keeps an OAI image whose name ends in `-csi`, and any tag of the OCUDU CSI images.
 
+An OCUDU DU logs CSI only with a Benetel RU: there is no published CSI image for the ZeroMQ and USRP ones, and NADOR
+refuses them.
+
 **Storage** (`nador.csi.prepare_csi_storage`): the R2Lab and SLICES nodes boot a live image whose root filesystem
 is in RAM, which a CSI file of several MB/s fills in minutes. The data partition of the node is bind-mounted on the
 output directory. The disk is never formatted, and the call stops with an error rather than writing in RAM when a

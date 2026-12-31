@@ -31,7 +31,7 @@ FHI72_CSI_IMAGE = ContainerImage(
 )
 
 # OCUDU gNB and DU: one CSI image per component type and radio variant (ocudu-csi-logging build_image.sh -c gnb|du),
-# matched to the upstream default image of that type and variant (IFRAN DEFAULT_RAN_IMAGES). No ZeroMQ DU image.
+# matched to the upstream default image of that type and variant (IFRAN DEFAULT_RAN_IMAGES). DU: Benetel only.
 OCUDU_CSI_REPOSITORIES = {"gnb": "docker.io/r2labuser/ocudu-gnb-csi", "du": "docker.io/r2labuser/ocudu-du-csi"}
 OCUDU_CSI_TAGS = {None: "release_26_10-zmq", RUVendor.USRP: "release_26_10-uhd", RUVendor.BENETEL: "release_26_10"}
 OCUDU_TEMPLATES = files("nador") / "assets" / "ran" / "ocudu"
@@ -137,12 +137,13 @@ def _ocudu_variants(component_type: str) -> dict:
 
 def _ocudu_csi_image(name: str, current: ContainerImage, component_type: str) -> ContainerImage:
     for vendor, default in _ocudu_variants(component_type).items():
-        # no ZeroMQ DU image (build_image.sh: the zmq variant builds the gNB only)
-        if current.repository == default.repository and not (component_type == "du" and vendor is None):
+        # DU: Benetel only (build_image.sh builds no ZeroMQ one, and the USRP one is not published)
+        if current.repository == default.repository and (component_type == "gnb" or vendor == RUVendor.BENETEL):
             return current.model_copy(
                 update={"repository": OCUDU_CSI_REPOSITORIES[component_type], "image_tag": OCUDU_CSI_TAGS[vendor]}
             )
-    raise ValueError(f"{name}: no OCUDU CSI image known for {current.repository!r}")
+    hint = "; an OCUDU DU logs CSI only with a Benetel RU" if component_type == "du" else ""
+    raise ValueError(f"{name}: no OCUDU CSI image known for {current.repository!r}{hint}")
 
 
 def _check_distinct_files(all_components: dict, selected: dict[str, str]) -> None:
