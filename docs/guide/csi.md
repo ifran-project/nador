@@ -68,7 +68,7 @@ memory buffer, and never blocks on I/O; a separate thread writes the buffer to a
 | UE identification | RNTI of the SRS PDU | RNTI of the FAPI `srs_context` (0 if absent) |
 | Buffer | ring of 1 M rows, priority-inheritance mutex shared with L1, O(1) swap at flush | two pre-allocated buffers of 1 M rows, swapped at flush |
 | Writer | thread pinned on `CSI_FLUSH_CORE` | same, plus `fdatasync` and `posix_fadvise(DONTNEED)` after each flush |
-| Images | `r2labuser/oai-gnb-csi`, built from the weekly OAI tag | `r2labuser/ocudu-gnb-csi`, `r2labuser/ocudu-du-csi` |
+| Images | `r2labuser/oai-gnb-csi`, built from the weekly OAI tag; `fit-r2lab/oai-gnb-fhi72-csi` for Benetel | `r2labuser/ocudu-gnb-csi`, `r2labuser/ocudu-du-csi` |
 
 Both write the same **CSV v3.1** format (`csi_per_rb.csv`):
 
@@ -107,9 +107,8 @@ metrics:
 
 **Enabling the logger** (`nador.configure_ran_monitoring(ran, config)`, before `ran.deploy()`):
 
-- selects the CSI image built from the same OAI tag (or OCUDU release) for the chosen OAI and OCUDU `gnb`/`du`
-  components only; the CU has no PHY, hence no SRS, and asking for it is an error. Every other component keeps its
-  image;
+- selects the CSI image (see **Images** below) for the chosen OAI and OCUDU `gnb`/`du` components only; the CU has no
+  PHY, hence no SRS, and asking for it is an error. Every other component keeps its image;
 - forces periodic SRS: `do_SRS: periodic` (and CSI-RS) in the OAI gNB configuration, `cell_cfg.srs` with
   `srs_period_ms` in the OCUDU one. Only these lines are added to the configuration IFRAN renders, and only for the
   components that log;
@@ -121,6 +120,19 @@ metrics:
 - refuses a RAN that is already deployed: the image and configuration are set at deployment.
 
 Without `csi` in the profile, `configure_ran_monitoring` changes nothing for CSI.
+
+**Images**: the CSI images replace the gNB's, so they are not in `assets/images.json` and the profile's `images:` does
+not change them. Their names and tags are in
+[`src/nador/csi/__init__.py`](https://github.com/ifran-project/nador/blob/develop/src/nador/csi/__init__.py):
+
+| gNB/DU | CSI image tag | To update |
+|---|---|---|
+| OAI | the tag of the gNB's own image | nothing in NADOR, but the CSI image must exist with that tag |
+| OAI on Benetel (O-RAN 7.2) | fixed: built apart, from a later OAI ([duranta-images](https://github.com/fit-r2lab/duranta-images)) | `FHI72_CSI_IMAGE`, when the image is rebuilt |
+| OCUDU | fixed, one per radio type | `OCUDU_CSI_TAGS`, when IFRAN moves to another OCUDU release |
+
+To use another CSI image without changing NADOR, set it as the component's `image` in the deployment model: with `csi`
+on, NADOR keeps an OAI image whose name ends in `-csi`, and any tag of the OCUDU CSI images.
 
 **Storage** (`nador.csi.prepare_csi_storage`): the R2Lab and SLICES nodes boot a live image whose root filesystem
 is in RAM, which a CSI file of several MB/s fills in minutes. The data partition of the node is bind-mounted on the

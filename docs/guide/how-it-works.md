@@ -82,4 +82,4 @@ namespaces whose `logs` metric is on: the RAN's (`metrics.ran.logs`), the core's
 `monitoring.plan()` shows the Helm releases and their values without touching the cluster;
 `monitoring.deploy()` installs them, then attaches the sniffers. Every container image is pinned by
 digest in `src/nador/assets/images.json`; a profile's `images:` section overrides individual
-entries.
+entries. The CSI images, which replace the gNB's, are set apart ([CSI](csi.md)).

@@ -21,6 +21,8 @@ Changes up to 1.0.0 are listed in the [GitHub releases](https://github.com/ifran
   releases an ACK, the delay goes to `gtp_tcp_recovery_delay_seconds` and `gtp_tcp_recovery_held_total`, not to
   `gtp_teid_latency_*` (Karn's rule). Queries `tcp_recovery_delay_mean_ms_5s`, `tcp_recovery_hz_5s` and
   `tcp_recovery_held_hz_30s`.
+- `csi` works on OAI gNBs and DUs with a Benetel RU (O-RAN 7.2): NADOR selects their CSI image, whose tag is fixed. The
+  CSI guide says where each CSI image is set and when to update it.
 
 ### Changed
 - Every metric of the registry has a `unit`. The 180 that had none (CQI, MCS, rank, counters, booleans...) now say

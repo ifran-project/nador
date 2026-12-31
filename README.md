@@ -67,6 +67,8 @@ imports, monitoring deployment and one experiment with artifact collection.
 Every container image NADOR deploys is pinned in [`assets/images.json`](src/nador/assets/images.json).
 A profile's `images:` section overrides individual entries by key. After merging an
 image update, reinstall Nador, restart the notebook kernel, and redeploy.
+The CSI images of the gNB are set apart: see
+[CSI in NADOR](https://ifran-project.github.io/nador/guide/csi.html#csi-in-nador).
 
 ## Contributing
 

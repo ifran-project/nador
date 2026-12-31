@@ -96,6 +96,17 @@ def test_an_oai_gnb_logs_with_the_nador_charts():
     assert [Path(f).name for f in gnb.custom_rendered_files] == ["values.yaml.j2", "config.yaml.j2"]
 
 
+def test_an_o_ran_7_2_oai_gnb_logs_with_its_own_image_and_tag_and_goes_back():
+    managed, config = ran()
+    gnb = managed.deployment_model.ran.components["gnb"]
+    gnb.image = csi_module.FHI72_IMAGE.model_copy(deep=True)
+    configure_csi(managed, config)
+    assert gnb.image == csi_module.FHI72_CSI_IMAGE
+    gnb.extra_env_vars = {}
+    csi_module._select_csi_images(managed)
+    assert gnb.image == csi_module.FHI72_IMAGE
+
+
 def test_only_components_with_a_phy_log():
     managed, config = ran(network(layout="cu-du"))
     configure_csi(managed, config)

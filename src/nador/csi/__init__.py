@@ -22,6 +22,14 @@ CSI_IMAGE_REPOSITORIES = {
     "docker.io/r2labuser/oai-gnb": "docker.io/r2labuser/oai-gnb-csi",
 }
 
+# O-RAN 7.2 gNB and DU (Benetel): the CSI image has a tag of its own, built by github.com/fit-r2lab/duranta-images
+# from a later OAI than IFRAN's default image.
+FHI72_IMAGE = DEFAULT_RAN_IMAGES[RANImplementation.OAI][RUVendor.BENETEL][RANComponentType.GNB]
+FHI72_CSI_IMAGE = ContainerImage(
+    repository="ghcr.io/fit-r2lab/oai-gnb-fhi72-csi",
+    image_tag="2026.w51-sha-3ba91d84b1a0c66ff37aa3adfec515b661f39898",
+)
+
 # OCUDU gNB and DU: one CSI image per component type and radio variant (ocudu-csi-logging build_image.sh -c gnb|du),
 # matched to the upstream default image of that type and variant (IFRAN DEFAULT_RAN_IMAGES). No ZeroMQ DU image.
 OCUDU_CSI_REPOSITORIES = {"gnb": "docker.io/r2labuser/ocudu-gnb-csi", "du": "docker.io/r2labuser/ocudu-du-csi"}
@@ -106,6 +114,8 @@ def _select_image(name: str, component, *, ocudu: bool) -> None:
     if ocudu:
         if component.image.repository != OCUDU_CSI_REPOSITORIES[str(component.type)]:
             component.image = _ocudu_csi_image(name, component.image, str(component.type))
+    elif component.image.repository == FHI72_IMAGE.repository:
+        component.image = FHI72_CSI_IMAGE.model_copy(deep=True)
     elif not component.image.repository.endswith("-csi"):
         repository = CSI_IMAGE_REPOSITORIES.get(component.image.repository)
         if repository is None:
@@ -189,6 +199,8 @@ def _select_csi_images(ran: RANManagement) -> None:
         if str(component.implementation) != "oai":
             continue
         repository = component.image.repository
-        if repository.endswith("-csi"):
+        if repository == FHI72_CSI_IMAGE.repository:
+            component.image = FHI72_IMAGE.model_copy(deep=True)
+        elif repository.endswith("-csi"):
             plain = without_csi.get(repository, repository.removesuffix("-csi"))
             component.image = component.image.model_copy(update={"repository": plain})
